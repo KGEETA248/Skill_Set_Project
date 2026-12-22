@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<rect width="640" height="360" fill="#cdeafb"/><circle cx="320" cy="180" r="214" fill="#174583" opacity=".1"/>
+<g transform="rotate(5 320 180)">
+<rect x="161" y="58" width="338" height="270" rx="20" fill="#174583" opacity=".17"/>
+<rect x="150" y="45" width="338" height="270" rx="20" fill="#174583"/>
+<path stroke="#fff" opacity=".4" stroke-width="3" d="M150 96h338"/>
+<path stroke="#fff" stroke-linecap="round" stroke-width="13" d="M177 70h1m20 0h1m20 0h1"/>
+<text x="320" y="235" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="102" fill="white">Py</text></g>
+<g fill="none" stroke="#174583" stroke-width="8" stroke-linecap="round"><path d="M75 110h36m-18-18v36m439 123h36m-18-18v36"/><circle cx="552" cy="86" r="12"/><circle cx="93" cy="278" r="10"/></g></svg>
