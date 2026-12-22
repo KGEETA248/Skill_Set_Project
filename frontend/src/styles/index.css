@@ -1,0 +1,26 @@
+@import "tailwindcss";
+body {
+  background:
+    radial-gradient(ellipse at top right, #c6eee0, transparent 60%), #f6f7ef;
+  color: #102f30;
+  font-family: system-ui, sans-serif;
+}
+.mark {
+  width: 2.25rem;
+  height: 2.25rem;
+  background: repeating-linear-gradient(
+    0deg,
+    #0f766e 0 26%,
+    transparent 26% 37%
+  );
+  clip-path: polygon(
+    0 0,
+    35% 0,
+    35% 33%,
+    68% 33%,
+    68% 66%,
+    100% 66%,
+    100% 100%,
+    0 100%
+  );
+}

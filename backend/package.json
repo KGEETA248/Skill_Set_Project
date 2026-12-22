@@ -1,0 +1,16 @@
+{
+  "name": "@skill-set/backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "start": "node --env-file-if-exists=.env src/server.js"
+  },
+  "dependencies": {
+    "express": "^5",
+    "helmet": "^8",
+    "pg": "^8",
+    "pino": "^10",
+    "zod": "^4"
+  }
+}
