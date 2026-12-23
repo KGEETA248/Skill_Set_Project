@@ -61,7 +61,7 @@ export function csrf(req, res, next) {
     !(
       req.is("application/json") ||
       (req.method === "PUT" &&
-        /^\/faculty\/learning\/[a-f0-9-]{36}\/file$/.test(
+        /^\/(?:faculty\/learning\/[a-f0-9-]{36}\/file|(?:admin|faculty)\/library\/[a-f0-9-]{36}\/(?:pdf|cover))$/.test(
           req.originalUrl.split("?")[0].slice("/api/v1".length),
         ) &&
         req.is("application/octet-stream"))

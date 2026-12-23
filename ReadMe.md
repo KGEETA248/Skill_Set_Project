@@ -2,6 +2,16 @@
 
 Skill Set is an online tutorial and learning management platform for Admin, Faculty and Student users. Phase 01 adds the public website and sample lessons to the Phase 00 health API. The [architecture](architecture.md) describes future scope. Phase 02 adds authentication, administrator provisioning, profiles and three protected dashboard shells. Phase 03 adds Admin academic management, scoped Faculty views and a database-backed public catalogue. Phase 04 adds [Test Mode payments, enrollment and Admin batch allocation](docs/phase-reports/phase-04-report.md). Phase 05 adds private recorded lectures and study materials.
 
+## Phase 06 · Digital Library
+
+Run `npm.cmd run dev` from the project root. For a fresh checkout run `npm.cmd ci` first. The Development library migration is already applied. The existing private storage and scanner remain required. See [setup](docs/storage/phase-06.md).
+
+- Admin use /admin/library to manage categories, books, publication and contributions.
+- Faculty use /faculty/library to add and manage books for assigned academic scope. Admin publication approves a contribution.
+- Students use /student/library to read published course books, save titles and manage bookmarks. Lecture materials remain in My Courses.
+
+See the [review report](docs/phase-reports/phase-06-report.md), [manual test guide](docs/testing/phase-06.md), [schema](docs/database/phase-06.md) and [API](docs/api/phase-06.md).
+
 ## Phase 05 review
 
 Run `npm.cmd run dev` from the root. For a fresh checkout install workspace dependencies first with `npm.cmd ci`. Development already has the learning migration. No new storage account or secrets are required. Use [storage instructions](docs/storage/phase-05.md) to check the local malware scanner and file limits.

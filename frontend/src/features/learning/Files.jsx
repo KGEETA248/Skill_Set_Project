@@ -48,13 +48,20 @@ export function Preview({ item, path, student = false }) {
     </div>
   );
 }
-export function Upload({ item, path, limit, refresh }) {
+export function Upload({ item, path, limit, refresh, slot = "file" }) {
   const [file, pick] = useState(null),
     [percent, progress] = useState(null),
     [message, say] = useState("");
   const request = useRef();
   const video = item.kind === "lecture";
-  const extensions = video ? ".mp4" : ".pdf,.txt,.png,.jpg,.jpeg,.docx,.pptx";
+  const extensions =
+    slot === "pdf"
+      ? ".pdf"
+      : slot === "cover"
+        ? ".jpg,.jpeg,.png"
+        : video
+          ? ".mp4"
+          : ".pdf,.txt,.png,.jpg,.jpeg,.docx,.pptx";
   function select(f) {
     if (percent !== null) return;
     pick(null);
@@ -91,7 +98,9 @@ export function Upload({ item, path, limit, refresh }) {
           path +
           "/" +
           item.id +
-          "/file?" +
+          "/" +
+          slot +
+          "?" +
           new URLSearchParams({ name: file.name, revision: item.revision }),
       );
       xhr.setRequestHeader("X-CSRF-Token", data.csrf);

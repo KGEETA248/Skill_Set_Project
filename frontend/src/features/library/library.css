@@ -1,0 +1,143 @@
+.library {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.library .panel {
+  padding: 1.15rem;
+}
+.library-grid,
+.library-fields,
+.library-stats {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+}
+.library-fields {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+.library-stats {
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+}
+.library-stats > div {
+  padding: 1rem;
+  border-radius: 1rem;
+  background: #e6f4f1;
+  color: #124b47;
+}
+.library-stats strong {
+  display: block;
+  font-size: 1.7rem;
+}
+.library-grid article {
+  min-width: 0;
+  align-content: start;
+}
+.library-cover {
+  margin: 0 auto 1rem;
+  width: 100%;
+  max-width: 14rem;
+  aspect-ratio: 3/4;
+  object-fit: contain;
+  border-radius: 0.25rem 0.8rem 0.8rem 0.25rem;
+  background: #f4f6fa;
+}
+.library-placeholder {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(128deg, #103346, #165951);
+  color: white;
+  border-left: 7px solid #dba95b;
+  padding: 1.25rem;
+}
+.library .library-placeholder small {
+  color: #f8e2bc;
+  letter-spacing: 0.08em;
+}
+.library-placeholder > * {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+}
+.library-placeholder strong {
+  font-size: 1.25rem;
+}
+.library-detail {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.library-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+.library-tools button,
+.library-tools a:not(.btn) {
+  background: #eef6f5;
+  color: #135851;
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  font-weight: 700;
+}
+.library button:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.library .filters label {
+  text-transform: capitalize;
+}
+.library :is(input, select, textarea) {
+  max-width: 100%;
+  min-width: 0;
+}
+.library .row > input {
+  flex: 1 1 14rem;
+}
+.library input[type="checkbox"] {
+  width: auto;
+}
+.library-reader {
+  min-width: 0;
+  background: white;
+  padding: 1rem;
+  border-radius: 1rem;
+}
+.library-reader:fullscreen {
+  overflow: auto;
+  border-radius: 0;
+}
+.library-reader input {
+  width: 5rem;
+}
+.library-page {
+  height: 68vh;
+  min-width: 0;
+  overflow: auto;
+  background: #dae2eb;
+}
+.library-page canvas {
+  margin: auto;
+  max-width: none;
+  background: white;
+}
+.library summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+@media (max-width: 640px) {
+  .library-detail {
+    grid-template-columns: 1fr;
+  }
+  .library-reader {
+    padding: 0.5rem;
+  }
+  .library-tools {
+    gap: 0.35rem;
+  }
+  .library .panel {
+    padding: 0.85rem;
+  }
+}

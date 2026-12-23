@@ -1,3 +1,4 @@
+import { Library } from "../features/library/Library";
 import { Studio } from "../features/learning/Studio";
 import { Learn } from "../features/learning/Learn";
 import { Checkout, Ledger } from "../features/payments/Payments";
@@ -37,6 +38,12 @@ export const router = createBrowserRouter([
             children: [
               { path: role.toLowerCase() + "/dashboard", element: <Welcome /> },
               { path: role.toLowerCase() + "/profile", element: <MyProfile /> },
+              ...["", "/:id", "/:id/read"].map((suffix) => ({
+                path: role.toLowerCase() + "/library" + suffix,
+                element: (
+                  <Library key={suffix} reading={suffix.endsWith("/read")} />
+                ),
+              })),
               role === "STUDENT"
                 ? { path: "student/learning/:order", element: <Learn /> }
                 : {

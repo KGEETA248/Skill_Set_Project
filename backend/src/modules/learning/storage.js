@@ -140,7 +140,7 @@ async function scan(path) {
 export async function removeUpload(id) {
   await unlink(join(root, id)).catch(() => {});
 }
-export async function receive(req, kind) {
+export async function receive(req, kind, validateDocument) {
   requireValue(
     req.is("application/octet-stream") &&
       req.get("X-Usage-Rights") === "confirmed",
@@ -187,7 +187,10 @@ export async function receive(req, kind) {
     } catch {
       invalid();
     }
-    return { id, name, mime: types[ext], bytes, duration };
+    const pages = validateDocument
+      ? await validateDocument(await readFile(path))
+      : null;
+    return { id, name, mime: types[ext], bytes, duration, pages };
   } catch (error) {
     await removeUpload(id);
     if (error instanceof AuthError) throw error;

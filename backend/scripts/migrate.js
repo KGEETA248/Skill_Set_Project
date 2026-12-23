@@ -3,6 +3,14 @@ import pg from "pg";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 const tables = [
+  "library_categories",
+  "library_books",
+  "library_mappings",
+  "library_files",
+  "library_saved",
+  "library_progress",
+  "library_bookmarks",
+  "library_events",
   "learning_items",
   "learning_files",
   "learning_events",
@@ -76,6 +84,23 @@ try {
   const before = await existing();
   console.log("Existing application table names", before);
   if (before.length && !before.includes("auth_migrations")) throw Error();
+  if (process.env.LIBRARY_ONLY === "yes") {
+    const history = await client.query(
+      "SELECT name FROM public.auth_migrations ORDER BY name",
+    );
+    if (
+      before.length !== 29 ||
+      history.rows.length !== 5 ||
+      ![
+        "1780000000000_auth",
+        "1790000000000_academics",
+        "1798000000000_payments",
+        "1799000000000_student_batches",
+        "1800000000000_learning",
+      ].every((n, i) => history.rows[i].name.startsWith(n))
+    )
+      throw Error();
+  }
   if (process.env.CONTENT_ONLY === "yes") {
     const h = await client.query(
       "SELECT name FROM public.auth_migrations ORDER BY name",
