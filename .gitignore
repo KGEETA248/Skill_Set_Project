@@ -29,3 +29,5 @@ private/
 .idea/
 .DS_Store
 Thumbs.db
+.private-learning/
+backend/uploads/

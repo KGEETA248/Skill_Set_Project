@@ -15,10 +15,12 @@
     "express-rate-limit": "^8.7.6",
     "express-session": "^1.19.0",
     "helmet": "^8",
+    "mediabunny": "^1.66.8",
     "nodemailer": "^10.6.11",
     "pg": "^8",
     "pino": "^10",
     "razorpay": "^2.9.9",
+    "yauzl": "^3.4.0",
     "zod": "^4"
   },
   "devDependencies": {

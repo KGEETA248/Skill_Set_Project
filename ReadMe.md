@@ -1,6 +1,16 @@
 # Skill Set
 
-Skill Set is an online tutorial and learning management platform for Admin, Faculty and Student users. Phase 01 adds the public website and sample lessons to the Phase 00 health API. The [architecture](architecture.md) describes future scope. Phase 02 adds authentication, administrator provisioning, profiles and three protected dashboard shells. Phase 03 adds Admin academic management, scoped Faculty views and a database-backed public catalogue. Payments and enrollment remain deferred.
+Skill Set is an online tutorial and learning management platform for Admin, Faculty and Student users. Phase 01 adds the public website and sample lessons to the Phase 00 health API. The [architecture](architecture.md) describes future scope. Phase 02 adds authentication, administrator provisioning, profiles and three protected dashboard shells. Phase 03 adds Admin academic management, scoped Faculty views and a database-backed public catalogue. Phase 04 adds [Test Mode payments, enrollment and Admin batch allocation](docs/phase-reports/phase-04-report.md). Phase 05 adds private recorded lectures and study materials.
+
+## Phase 05 review
+
+Run `npm.cmd run dev` from the root. For a fresh checkout install workspace dependencies first with `npm.cmd ci`. Development already has the learning migration. No new storage account or secrets are required. Use [storage instructions](docs/storage/phase-05.md) to check the local malware scanner and file limits.
+
+- Faculty use /faculty/learning to author, upload, preview and publish within assigned topics.
+- Admin use /admin/learning to inspect coverage and visibility.
+- Enrolled Students start at /student/courses. Use an existing paid Development enrollment.
+
+Read the [completion report](docs/phase-reports/phase-05-report.md), [manual cases](docs/testing/phase-05.md), [API](docs/api/phase-05.md) and [database notes](docs/database/phase-05.md).
 
 ## Phase 03 review
 
@@ -49,6 +59,6 @@ The user confirmed Neon connectivity during Phase 00. Recheck locally after any 
 Use [the manual worksheet and implementation report](docs/phase-reports/phase-01-report.md) for review. If your existing installation predates Phase 01, stop development servers and run `npm.cmd ci` before restarting. Preserve local environment files.
 
 - Visit /courses for published records and /faculty for approved public profiles. The six silent sample clips are separate at /samples/python and its related links.
-- /enquiry and /contact validate sample entries only. They send nothing. /login and /register now use the authentication API. Checkout is deferred to Phase 04. Prices and approved profiles come from the database. Testimonials are illustrative. Policy pages are drafts.
+- /enquiry and /contact validate sample entries only. They send nothing. /login and /register now use the authentication API. Checkout uses Razorpay Test Mode. Prices and approved profiles come from the database. Testimonials are illustrative. Policy pages are drafts.
 - /foundation retains the Phase 00 checker. Public content remains available independently of account services. A deployed host must handle client routes with an index.html fallback after API and static asset routing.
 - Standalone examples and FAQs live in frontend/src/features/public/data.js. The app uses locally packaged Manrope and Lucide icons. Media provenance is documented in the report.

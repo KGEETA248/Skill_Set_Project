@@ -58,7 +58,14 @@ export function csrf(req, res, next) {
   const value = req.get("X-CSRF-Token") || "";
   if (
     req.get("Origin") !== env.APP_ORIGIN ||
-    !req.is("application/json") ||
+    !(
+      req.is("application/json") ||
+      (req.method === "PUT" &&
+        /^\/faculty\/learning\/[a-f0-9-]{36}\/file$/.test(
+          req.originalUrl.split("?")[0].slice("/api/v1".length),
+        ) &&
+        req.is("application/octet-stream"))
+    ) ||
     !req.session.csrf ||
     !/^[a-f0-9]{64}$/.test(value) ||
     !timingSafeEqual(Buffer.from(value), Buffer.from(req.session.csrf))

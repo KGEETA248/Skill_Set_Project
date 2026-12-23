@@ -1,3 +1,4 @@
+import { Summary } from "../learning/Learn";
 import { useState, useRef } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -276,6 +277,7 @@ export function Ledger({ admin = false, courses = false }) {
               )}
             </div>
           )}
+          {courses && r.enrollment === "Active" && <Summary order={r.id} />}
           {!courses && (
             <>
               <p>

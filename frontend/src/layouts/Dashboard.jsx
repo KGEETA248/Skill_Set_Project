@@ -8,9 +8,9 @@ const planned = {
   ADMIN:
     "Enrollments|Library|Assignments|Examinations|Reports|Certificates|Announcements|Support|Settings",
   FACULTY:
-    "My Students|Recorded Classes|Study Materials|Library|Assignments|Submissions|Examinations|Student Performance|Student Doubts|Chat|Notifications",
+    "My Students|Library|Assignments|Submissions|Examinations|Student Performance|Student Doubts|Chat|Notifications",
   STUDENT:
-    "Recorded Classes|Study Materials|Library|Assignments|My Submissions|Quizzes and Examinations|My Progress|Certificates|Faculty Chat|Bookmarks|Notifications|Help and Support",
+    "Library|Assignments|My Submissions|Quizzes and Examinations|My Progress|Certificates|Faculty Chat|Bookmarks|Notifications|Help and Support",
 };
 export default function Dashboard() {
   const { user } = useSession();
@@ -69,6 +69,11 @@ export default function Dashboard() {
               <NavLink to="/student/courses">My Courses</NavLink>
               <NavLink to="/student/payments">Payment History</NavLink>
             </>
+          )}
+          {user.role !== "STUDENT" && (
+            <NavLink to={"/" + user.role.toLowerCase() + "/learning"}>
+              {user.role === "ADMIN" ? "Learning Content" : "Teaching Studio"}
+            </NavLink>
           )}
           <Logout />
           <details>

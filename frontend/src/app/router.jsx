@@ -1,3 +1,5 @@
+import { Studio } from "../features/learning/Studio";
+import { Learn } from "../features/learning/Learn";
 import { Checkout, Ledger } from "../features/payments/Payments";
 import { Academic } from "../features/admin/Academic";
 import { Directory } from "../features/admin/People";
@@ -35,6 +37,12 @@ export const router = createBrowserRouter([
             children: [
               { path: role.toLowerCase() + "/dashboard", element: <Welcome /> },
               { path: role.toLowerCase() + "/profile", element: <MyProfile /> },
+              role === "STUDENT"
+                ? { path: "student/learning/:order", element: <Learn /> }
+                : {
+                    path: role.toLowerCase() + "/learning",
+                    element: <Studio faculty={role === "FACULTY"} />,
+                  },
               ...(role === "STUDENT"
                 ? [
                     { path: "student/checkout/:slug", element: <Checkout /> },
