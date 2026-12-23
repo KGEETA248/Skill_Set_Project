@@ -192,6 +192,17 @@ async function batch(db, id, body) {
         transitions[current.status]?.includes(fields.status),
       "Invalid batch status or course change.",
     );
+    const seats = await one(
+      db,
+      "SELECT count(*)::int AS total,count(*) FILTER(WHERE p.order_id IS NULL)::int AS unpaid FROM checkout_orders o LEFT JOIN payments p ON p.order_id=o.id WHERE batch_id=$1",
+      [id],
+    );
+    check(
+      fields.capacity >= seats.total &&
+        !(seats.total && fields.status === "CANCELLED") &&
+        !(seats.unpaid && fields.status === "COMPLETED"),
+      "Resolve reserved seats before reducing capacity or closing this batch.",
+    );
     if (["COMPLETED", "CANCELLED"].includes(fields.status))
       await db.query(
         "UPDATE faculty_assignments SET ended_at=now(),updated_at=now() WHERE batch_id=$1 AND ended_at IS NULL",

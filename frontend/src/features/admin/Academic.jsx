@@ -1,3 +1,4 @@
+import { StudentSeats } from "./StudentSeats";
 import Publication from "./Publication";
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
@@ -249,8 +250,7 @@ function Editor({ db, kind, record }) {
           </>
         ) : (
           <p>
-            Assign faculty from the batch details after saving. No seats are
-            allocated here.
+            Assign students and faculty from the batch details after saving.
           </p>
         )}
       </Form>
@@ -269,6 +269,7 @@ function List({ db, kind }) {
           Create {course ? "course" : "batch"}
         </Link>
       </div>
+      {!course && <StudentSeats db={db} />}
       <Table
         rows={db[kind]}
         placeholder={"Search " + kind}
@@ -313,6 +314,9 @@ function List({ db, kind }) {
                 Course: parent,
                 Starts: (r) => r.starts,
                 Capacity: (r) => r.capacity,
+                Allocated: (r) => r.allocated,
+                Reserved: (r) => r.reserved,
+                Available: (r) => r.available,
               }),
           Status: (r) => <Badge value={r.status} />,
         }}
@@ -393,7 +397,10 @@ function Detail({ db, kind, record: r }) {
             <p>
               {lookup(db.courses, r.course_id)?.title} · {r.starts} to {r.ends}
             </p>
-            <p>Capacity · {r.capacity}</p>
+            <p>
+              Capacity · {r.capacity} | Allocated · {r.allocated} | Reserved ·{" "}
+              {r.reserved} | Available · {r.available}
+            </p>
           </>
         )}
       </section>
@@ -410,6 +417,7 @@ function Detail({ db, kind, record: r }) {
           <SyllabusPreview db={db} id={r.id} />
         </>
       )}
+      {!course && <StudentSeats db={db} batch={r} />}
       <Allocations
         db={db}
         courseId={course ? r.id : r.course_id}

@@ -1,3 +1,4 @@
+import { webhook } from "./modules/payments/routes.js";
 import { randomUUID } from "node:crypto";
 import express from "express";
 import helmet from "helmet";
@@ -24,6 +25,11 @@ app.use((req, res, next) => {
   );
   next();
 });
+app.post(
+  "/api/v1/webhooks/razorpay",
+  express.raw({ type: "application/json", limit: "256kb", inflate: false }),
+  webhook,
+);
 app.use(express.json({ limit: "100kb" }));
 app.use("/api/v1", routes);
 app.use((req, res, next) => next({ status: 404 }));

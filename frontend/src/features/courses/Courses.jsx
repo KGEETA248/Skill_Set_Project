@@ -1,5 +1,5 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import {
   Page,
   CourseGrid,
@@ -145,7 +145,7 @@ export function Sample() {
 export function Course() {
   const { slug } = useParams();
   const state = useCatalogue();
-  const [notice, set] = useState("");
+
   if (state.error || state.loading)
     return (
       <Page title="Course">
@@ -182,14 +182,9 @@ export function Course() {
               {amount(c.discount, c.currency)}
             </p>
           )}
-          <button className="btn" onClick={() => set(slug)}>
-            Enroll Now · Phase 04
-          </button>
-          {notice === slug && (
-            <p role="status">
-              Checkout and enrollment are unavailable until Phase 04.
-            </p>
-          )}
+          <Link className="btn" to={"/student/checkout/" + slug}>
+            Enroll Now
+          </Link>
           <Link className="textlink" to={"/enquiry?course=" + slug}>
             Ask about this course →
           </Link>

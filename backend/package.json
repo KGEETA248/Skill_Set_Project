@@ -18,6 +18,7 @@
     "nodemailer": "^10.6.11",
     "pg": "^8",
     "pino": "^10",
+    "razorpay": "^2.9.9",
     "zod": "^4"
   },
   "devDependencies": {

@@ -58,3 +58,19 @@ export function sendLink(to, token, reset) {
       }
     });
 }
+export async function confirmation({ email, title, amount, payment_id }) {
+  if (!transport) throw Error("Mail unavailable");
+  await transport.sendMail({
+    from: { name: "Skill Set", address: env.SMTP_USER },
+    to: email,
+    subject: "Skill Set · Test Mode payment confirmed",
+    text:
+      "Test Mode · No real funds\n" +
+      title +
+      "\nINR " +
+      (Number(amount) / 100).toFixed(2) +
+      " · " +
+      payment_id +
+      "\nSee My Courses and Payment History in your account.",
+  });
+}

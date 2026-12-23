@@ -209,8 +209,20 @@ const lists = {
   subjects: "SELECT * FROM subjects ORDER BY position,name",
   modules: "SELECT * FROM modules ORDER BY position,name",
   topics: "SELECT * FROM topics ORDER BY position,name",
-  batches:
-    "SELECT b.id,b.name,b.description,b.course_id,b.capacity,b.status,b.starts::text starts,b.ends::text ends FROM batches b ORDER BY b.starts DESC",
+  batches: `SELECT b.id,b.name,b.description,b.course_id,b.capacity,b.status,b.starts::text starts,b.ends::text ends,
+ b.status IN ('ACTIVE','UPCOMING') AND b.ends>=current_date AS eligible,
+ count(ch.order_id)::int allocated,(count(o.id)-count(ch.order_id))::int reserved,(b.capacity-count(o.id))::int available
+ FROM batches b LEFT JOIN checkout_orders o ON o.batch_id=b.id
+ LEFT JOIN student_batch_changes ch ON ch.order_id=o.id AND ch.revision=1
+ GROUP BY b.id ORDER BY b.starts DESC`,
+  studentsBySeat: `SELECT o.id,o.batch_id,o.course_id,o.user_id,s.student_id,u.full_name,e.valid_until,
+ coalesce(ch.revision,0) revision, ch.changed_at,
+ (u.status='ACTIVE' AND u.verified_at IS NOT NULL AND e.valid_until>now() AND p.refunded=0) eligible
+ FROM checkout_orders o JOIN payments p ON p.order_id=o.id JOIN enrollments e ON e.order_id=o.id
+ JOIN student_profiles s ON s.user_id=o.user_id JOIN users u ON u.id=o.user_id
+ LEFT JOIN LATERAL (SELECT revision,changed_at FROM student_batch_changes WHERE order_id=o.id ORDER BY revision DESC LIMIT 1) ch ON true
+ WHERE ch.revision IS NOT NULL OR (u.status='ACTIVE' AND u.verified_at IS NOT NULL AND e.valid_until>now() AND p.refunded=0)
+ ORDER BY u.full_name`,
   allocations: "SELECT * FROM faculty_assignments WHERE ended_at IS NULL",
   teachers:
     "SELECT id,full_name name,status FROM users WHERE role='FACULTY' ORDER BY full_name",

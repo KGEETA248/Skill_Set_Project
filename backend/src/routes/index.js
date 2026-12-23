@@ -1,3 +1,4 @@
+import { payments } from "../modules/payments/routes.js";
 import { academic, catalogue } from "../modules/courses/read.js";
 import { manage } from "../modules/courses/manage.js";
 import { auth } from "../modules/auth/routes.js";
@@ -27,7 +28,7 @@ routes.get("/health/ready", async (req, res, next) => {
 
 const protectedRoutes = Router();
 routes.use("/public", catalogue);
-protectedRoutes.use(authenticate, changed, academic);
+protectedRoutes.use(authenticate, changed, payments, academic);
 protectedRoutes.use("/admin", manage);
 protectedRoutes.use(users);
 const sessionStack = [limit(300), sessions, csrf];

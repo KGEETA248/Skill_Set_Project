@@ -3,6 +3,14 @@ import pg from "pg";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 const tables = [
+  "student_batch_changes",
+  "course_coupons",
+  "checkout_orders",
+  "payments",
+  "enrollments",
+  "payment_documents",
+  "payment_events",
+  "payment_mail",
   "course_categories",
   "courses",
   "subjects",
@@ -64,6 +72,33 @@ try {
   const before = await existing();
   console.log("Existing application table names", before);
   if (before.length && !before.includes("auth_migrations")) throw Error();
+  if (process.env.BATCH_ONLY === "yes") {
+    const history = await client.query(
+      "SELECT name FROM public.auth_migrations ORDER BY name",
+    );
+    if (
+      before.length !== 24 ||
+      history.rows.length !== 3 ||
+      ![
+        "1780000000000_auth",
+        "1790000000000_academics",
+        "1798000000000_payments",
+      ].every((name, i) => history.rows[i].name.startsWith(name))
+    )
+      throw Error();
+  }
+  if (process.env.PHASE04_ONLY === "yes") {
+    const history = await client.query(
+      "SELECT name FROM public.auth_migrations ORDER BY name",
+    );
+    if (
+      before.length !== 17 ||
+      history.rows.length !== 2 ||
+      !history.rows[0].name.startsWith("1780000000000_auth") ||
+      !history.rows[1].name.startsWith("1790000000000_academics")
+    )
+      throw Error();
+  }
   if (process.env.PHASE03_ONLY === "yes") {
     const history = await client.query(
       "SELECT name FROM public.auth_migrations",

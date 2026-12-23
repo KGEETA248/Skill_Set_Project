@@ -184,7 +184,7 @@ const drafts = {
   ],
   "refund-policy": [
     "Refund Policy",
-    "Checkout is unavailable in this preview. Refund eligibility, request channels, processing times and the effect on course access remain undecided. Review the approved policy before making a future purchase.",
+    "Checkout uses Razorpay Test Mode for INR courses. No real funds are transferred. Refund eligibility, request channels, processing times and the effect on course access remain undecided. Review the approved policy before making a future purchase.",
   ],
 };
 export function Notice({ page }) {

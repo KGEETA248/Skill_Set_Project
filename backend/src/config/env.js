@@ -2,6 +2,11 @@ import { z } from "zod";
 const minutes = z.coerce.number().int().min(1).max(10080);
 const port = z.coerce.number().int().min(1).max(65535);
 const schema = z.object({
+  PAYMENT_PROVIDER: z.string().optional(),
+  PAYMENT_MODE: z.string().optional(),
+  RAZORPAY_KEY_ID: z.string().optional(),
+  RAZORPAY_KEY_SECRET: z.string().optional(),
+  RAZORPAY_WEBHOOK_SECRET: z.string().optional(),
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),

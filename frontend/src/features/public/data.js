@@ -66,7 +66,7 @@ export const faqs = [
   ],
   [
     "Can I pay in instalments?",
-    "The full final course fee is required in one payment. The catalogue shows the configured price after any fixed discount. Checkout is unavailable in this preview.",
+    "The full final course fee is required in one payment. The catalogue shows the configured price after any fixed discount. Checkout uses Razorpay Test Mode for INR courses. No real funds are transferred.",
   ],
   [
     "When does enrollment start?",

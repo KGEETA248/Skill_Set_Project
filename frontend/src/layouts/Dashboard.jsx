@@ -6,11 +6,11 @@ import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 const planned = {
   ADMIN:
-    "Enrollments|Library|Payments|Assignments|Examinations|Reports|Certificates|Announcements|Support|Settings",
+    "Enrollments|Library|Assignments|Examinations|Reports|Certificates|Announcements|Support|Settings",
   FACULTY:
     "My Students|Recorded Classes|Study Materials|Library|Assignments|Submissions|Examinations|Student Performance|Student Doubts|Chat|Notifications",
   STUDENT:
-    "My Courses|Recorded Classes|Study Materials|Library|Assignments|My Submissions|Quizzes and Examinations|My Progress|Fee Payments|Payment History|Certificates|Faculty Chat|Bookmarks|Notifications|Help and Support",
+    "Recorded Classes|Study Materials|Library|Assignments|My Submissions|Quizzes and Examinations|My Progress|Certificates|Faculty Chat|Bookmarks|Notifications|Help and Support",
 };
 export default function Dashboard() {
   const { user } = useSession();
@@ -51,6 +51,7 @@ export default function Dashboard() {
           <Link to="/change-password">Change password</Link>
           {user.role === "ADMIN" && (
             <>
+              <NavLink to="/admin/payments">Payments</NavLink>
               <NavLink to="/admin/categories">Categories</NavLink>
               <NavLink to="/admin/courses">Courses</NavLink>
               <NavLink to="/admin/subjects">Subjects & curriculum</NavLink>
@@ -63,7 +64,11 @@ export default function Dashboard() {
             </>
           )}
           {user.role === "STUDENT" && (
-            <Link to="/courses">Explore Courses</Link>
+            <>
+              <Link to="/courses">Explore Courses</Link>
+              <NavLink to="/student/courses">My Courses</NavLink>
+              <NavLink to="/student/payments">Payment History</NavLink>
+            </>
           )}
           <Logout />
           <details>

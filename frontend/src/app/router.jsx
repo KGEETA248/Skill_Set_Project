@@ -1,3 +1,4 @@
+import { Checkout, Ledger } from "../features/payments/Payments";
 import { Academic } from "../features/admin/Academic";
 import { Directory } from "../features/admin/People";
 import "../styles/academics.css";
@@ -34,8 +35,16 @@ export const router = createBrowserRouter([
             children: [
               { path: role.toLowerCase() + "/dashboard", element: <Welcome /> },
               { path: role.toLowerCase() + "/profile", element: <MyProfile /> },
+              ...(role === "STUDENT"
+                ? [
+                    { path: "student/checkout/:slug", element: <Checkout /> },
+                    { path: "student/payments", element: <Ledger /> },
+                    { path: "student/courses", element: <Ledger courses /> },
+                  ]
+                : []),
               ...(role === "ADMIN"
                 ? [
+                    { path: "admin/payments", element: <Ledger admin /> },
                     ...Object.entries({
                       categories: ["list"],
                       subjects: ["list"],
