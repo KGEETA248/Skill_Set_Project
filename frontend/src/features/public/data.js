@@ -209,7 +209,7 @@ export const reviews = [
 export const faqs = [
   [
     "How do I register as a student?",
-    "Students will create and verify their own accounts. Registration is a preview until Phase 02.",
+    "Students register themselves and verify their email before signing in. Use development accounts only.",
   ],
   [
     "Which courses can I explore?",

@@ -1,3 +1,12 @@
+import { auth } from "../modules/auth/routes.js";
+import { users } from "../modules/users/routes.js";
+import {
+  authenticate,
+  changed,
+  csrf,
+  sessions,
+  limit,
+} from "../middleware/access.js";
 import { Router } from "express";
 import { pool } from "../config/database.js";
 export const routes = Router();
@@ -13,3 +22,14 @@ routes.get("/health/ready", async (req, res, next) => {
   }
   res.json({ data: { status: "ready", database: "connected" } });
 });
+
+const protectedRoutes = Router();
+protectedRoutes.use(authenticate, changed, users);
+const sessionStack = [limit(300), sessions, csrf];
+routes.use("/auth", ...sessionStack, auth);
+routes.use(["/me", "/admin", "/student", "/faculty"], ...sessionStack);
+routes.use((req, res, next) =>
+  /^\/(me|admin|student|faculty)(\/|$)/i.test(req.path)
+    ? protectedRoutes(req, res, next)
+    : next(),
+);

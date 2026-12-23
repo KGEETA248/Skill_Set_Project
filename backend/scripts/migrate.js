@@ -1,0 +1,94 @@
+import { runner } from "node-pg-migrate";
+import pg from "pg";
+import { createHash } from "node:crypto";
+import { fileURLToPath } from "node:url";
+const tables = [
+  "users",
+  "student_profiles",
+  "faculty_profiles",
+  "audit_logs",
+  "sessions",
+  "email_verification_tokens",
+  "password_reset_tokens",
+];
+let client;
+try {
+  const direct = new URL(process.env.DATABASE_URL_UNPOOLED);
+  const app = new URL(process.env.DATABASE_URL);
+  const fingerprint = createHash("sha256")
+    .update(direct.hostname)
+    .digest("hex");
+  if (
+    process.env.NODE_ENV !== "development" ||
+    fingerprint !== process.env.DEV_ENDPOINT_SHA256 ||
+    app.hostname !== direct.hostname.replace(".", "-pooler.") ||
+    app.pathname !== direct.pathname ||
+    !direct.username ||
+    !direct.password ||
+    direct.pathname.length < 2 ||
+    direct.hostname.includes("-pooler.") ||
+    ![direct, app].every(
+      (url) =>
+        ["postgres:", "postgresql:"].includes(url.protocol) &&
+        (!url.port || url.port === "5432"),
+    )
+  )
+    throw Error();
+  client = new pg.Client({
+    host: direct.hostname,
+    user: decodeURIComponent(direct.username),
+    password: decodeURIComponent(direct.password),
+    database: decodeURIComponent(direct.pathname.slice(1)),
+    port: 5432,
+    connectionTimeoutMillis: 12000,
+    ssl: { rejectUnauthorized: true },
+    enableChannelBinding: true,
+  });
+  await client.connect();
+  const existing = async () =>
+    (
+      await client.query(
+        "SELECT table_name FROM information_schema.tables WHERE table_schema='public' AND table_name=ANY($1::text[])",
+        [[...tables, "auth_migrations"]],
+      )
+    ).rows.map((row) => row.table_name);
+  const before = await existing();
+  console.log("Existing auth table names", before);
+  if (before.length && !before.includes("auth_migrations")) throw Error();
+  if (
+    !(
+      await client.query(
+        "SELECT has_schema_privilege('public','CREATE') AS allowed",
+      )
+    ).rows[0].allowed
+  )
+    throw Error();
+  await runner({
+    dbClient: client,
+    dir: fileURLToPath(new URL("../src/db/migrations/", import.meta.url)),
+    schema: "public",
+    migrationsTable: "auth_migrations",
+    direction: "up",
+    singleTransaction: true,
+    checkOrder: true,
+    logger: { info() {}, warn() {}, error() {}, debug() {} },
+    log: () => {},
+  });
+  const after = await existing();
+  console.log("Auth schema inventory", after);
+  const history = await client.query(
+    "SELECT count(*)::int AS count FROM public.auth_migrations",
+  );
+  console.log("Migration count", history.rows[0].count);
+  if (after.length !== 8 || !history.rows[0].count) throw Error();
+} catch (e) {
+  console.error(
+    "Development migration stopped",
+    /^[A-Z0-9_]{3,35}$/.test(e.code)
+      ? e.code
+      : "Confirm target, privileges and history",
+  );
+  process.exitCode = 1;
+} finally {
+  await client?.end();
+}

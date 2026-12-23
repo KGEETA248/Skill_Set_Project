@@ -1,3 +1,5 @@
+import { useSession } from "../context/Session";
+import { destination } from "../api/account";
 import {
   Link,
   NavLink,
@@ -25,6 +27,7 @@ function Brand() {
   );
 }
 function Header() {
+  const { user } = useSession();
   const [open, set] = useState(false);
   const toggle = useRef();
   return (
@@ -60,12 +63,20 @@ function Header() {
           <Link aria-label="Search courses" to="/courses?search=1">
             <Search />
           </Link>
-          <Link className="login" to="/login">
-            Login
-          </Link>
-          <Link className="btn" to="/register">
-            Register
-          </Link>
+          {user ? (
+            <Link className="btn" to={destination(user)}>
+              {user.mustChange ? "Change password" : "Dashboard"}
+            </Link>
+          ) : (
+            <>
+              <Link className="login" to="/login">
+                Login
+              </Link>
+              <Link className="btn" to="/register">
+                Register
+              </Link>
+            </>
+          )}
         </nav>
       </div>
     </header>

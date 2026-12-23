@@ -1,27 +1,59 @@
 import { z } from "zod";
-
+const minutes = z.coerce.number().int().min(1).max(10080);
+const port = z.coerce.number().int().min(1).max(65535);
 const schema = z.object({
   NODE_ENV: z
     .enum(["development", "production", "test"])
     .default("development"),
-  PORT: z.coerce.number().int().min(1).max(65535).default(5000),
+  PORT: port.default(5000),
   APP_ORIGIN: z
     .url()
-    .refine(
-      (value) => new URL(value).origin === value && /^https?:/.test(value),
-    )
+    .refine((v) => /^https?:/.test(v) && new URL(v).origin === v)
     .default("http://localhost:5173"),
   LOG_LEVEL: z
     .enum(["trace", "debug", "info", "warn", "error", "fatal", "silent"])
     .default("info"),
   DATABASE_URL: z.string().trim().default(""),
+  SESSION_SECRET: z
+    .union([z.literal(""), z.string().trim().min(32)])
+    .default(""),
+  SESSION_COOKIE_NAME: z
+    .string()
+    .regex(/^[a-zA-Z0-9_-]+$/)
+    .default("skillset_session"),
+  SESSION_MINUTES: minutes.default(60),
+  VERIFY_MINUTES: minutes.default(1440),
+  RESET_MINUTES: minutes.default(30),
+  SMTP_HOST: z.string().trim().default(""),
+  SMTP_PORT: port.default(465),
+  SMTP_SECURE: z.enum(["true", "false"]).default("true"),
+  SMTP_USER: z.union([z.literal(""), z.email()]).default(""),
+  SMTP_PASSWORD: z
+    .string()
+    .transform((value) => value.replace(/\s/g, ""))
+    .default(""),
 });
-const result = schema.safeParse(process.env);
-if (!result.success) {
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) {
   console.error(
-    "Invalid configuration fields",
-    result.error.issues.map((issue) => issue.path.join(".")),
+    "Invalid settings",
+    parsed.error.issues.map((i) => i.path.join(".")),
   );
   process.exit(1);
 }
-export const env = result.data;
+export const env = parsed.data;
+export const production = env.NODE_ENV === "production";
+if (
+  (production &&
+    (!env.SESSION_SECRET ||
+      !env.APP_ORIGIN.startsWith("https://") ||
+      !env.DATABASE_URL)) ||
+  !!env.SMTP_USER !== !!env.SMTP_PASSWORD ||
+  ((env.SMTP_USER || env.SMTP_HOST) &&
+    (env.SMTP_HOST !== "smtp.gmail.com" ||
+      env.SMTP_PORT !== 465 ||
+      env.SMTP_SECURE !== "true"))
+) {
+  console.error("Check session, HTTPS origin, database and SMTP configuration");
+  process.exit(1);
+}

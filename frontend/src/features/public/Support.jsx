@@ -10,7 +10,7 @@ export function FAQ() {
   return (
     <Page
       title="Frequently asked questions"
-      intro="A guide to the planned learning experience. Only sample lessons and public pages are available today."
+      intro="A guide to the planned learning experience. Account tools are available in development. Courses and lessons remain samples."
     >
       <SearchBar
         label="Search questions and answers"
@@ -170,7 +170,7 @@ export function Contact({ enquiry = false }) {
 const drafts = {
   privacy: [
     "Privacy Policy",
-    "This preview checks forms locally. Do not enter private information. Before publication, the policy needs to describe which records the platform collects, the purpose of each record, retention periods and how to request changes.",
+    "Contact and enquiry forms check sample entries locally. Account forms use the development server and database. Use development information only. Before publication, the policy needs to describe which records the platform collects, the purpose of each record, retention periods and how to request changes.",
   ],
   terms: [
     "Terms and Conditions",
@@ -183,18 +183,9 @@ const drafts = {
 };
 export function Notice({ page }) {
   const draft = drafts[page];
-  return draft ? (
+  return (
     <Page title={draft[0]} intro="Draft · Awaiting review before publication">
       <p className="panel">{draft[1]}</p>
-    </Page>
-  ) : (
-    <Page
-      title={page === "login" ? "Login" : "Register"}
-      intro="Phase 02 placeholder · Authentication and student registration are unavailable in this preview."
-    >
-      <Link className="btn" to="/courses">
-        Explore Courses
-      </Link>
     </Page>
   );
 }
