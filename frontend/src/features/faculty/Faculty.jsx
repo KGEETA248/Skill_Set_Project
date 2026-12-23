@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { faculty, courses } from "../public/data";
+import { useCatalogue } from "../public/catalogue";
 import {
   Page,
   SearchBar,
@@ -8,11 +8,13 @@ import {
   FacultyGrid,
   CourseGrid,
   Missing,
+  CatalogueState,
 } from "../../components/ui";
 export function Faculty() {
   const [query, set] = useState("");
   const [area, choose] = useState("");
-  const items = faculty.filter(
+  const state = useCatalogue();
+  const items = state.faculty.filter(
     (p) =>
       (!area || p.area === area) &&
       (p.name + " " + p.area)
@@ -22,7 +24,7 @@ export function Faculty() {
   return (
     <Page
       title="Our Faculty"
-      intro="Demo profiles with illustrative stock portraits. Names, qualifications and experience are fictional."
+      intro="Meet the instructors behind published courses."
     >
       <SearchBar
         label="Search faculty or specializations"
@@ -31,7 +33,7 @@ export function Faculty() {
       />
       <Select
         label="Specialization"
-        options={faculty.map((p) => p.area)}
+        options={[...new Set(state.faculty.map((p) => p.area))]}
         value={area}
         onChange={choose}
       />
@@ -44,31 +46,35 @@ export function Faculty() {
       >
         Clear filters
       </button>
-      <FacultyGrid items={items} />
+      {state.loading || state.error ? (
+        <CatalogueState state={state} />
+      ) : (
+        <FacultyGrid items={items} />
+      )}
     </Page>
   );
 }
 export function Profile() {
   const { id } = useParams();
-  const person = faculty.find((p) => p.id === id);
+  const state = useCatalogue();
+  if (state.error || state.loading)
+    return (
+      <Page title="Faculty">
+        <CatalogueState state={state} />
+      </Page>
+    );
+  const person = state.faculty.find((p) => p.id === id);
   if (!person) return <Missing />;
   return (
-    <Page
-      title={person.name}
-      intro="Fictional demo profile · Stock portrait and sample qualifications"
-    >
-      <div className="icon-label">
-        <img className="portrait" src={person.photo} alt="" />
-        <div>
-          <h2>{person.area}</h2>
-          <p>
-            {person.degree} · {person.years} years
-          </p>
-        </div>
-      </div>
+    <Page title={person.name} intro={person.area}>
+      <p>
+        {person.degree} · {person.years} years of experience
+      </p>
       <p>{person.bio}</p>
-      <h2>Assigned sample courses</h2>
-      <CourseGrid items={courses.filter((c) => c.teacher === person)} />
+      <h2>Courses</h2>
+      <CourseGrid
+        items={state.courses.filter((c) => c.teachers.some((p) => p.id === id))}
+      />
     </Page>
   );
 }

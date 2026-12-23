@@ -1,191 +1,36 @@
-export const faculty = [
-  {
-    id: "maya",
-    name: "Maya Rao",
-    area: "Web development",
-    degree: "MSc Computer Science",
-    years: 8,
-    bio: "Maya starts with a sketch and builds an interface one component at a time. Her lessons connect browser interactions to data on the server.",
-  },
-  {
-    id: "arun",
-    name: "Arun Shah",
-    area: "Programming",
-    degree: "MTech Software Engineering",
-    years: 10,
-    bio: "Arun traces each example by hand before running it, so learners can predict how a program will behave.",
-  },
-  {
-    id: "leena",
-    name: "Leena Roy",
-    area: "Data and quality",
-    degree: "MCA",
-    years: 6,
-    bio: "Leena teaches through small datasets and test cases. Her examples show how to turn unexpected results into useful questions.",
-  },
-].map((person, i) => ({ ...person, photo: "/media/tutor" + i + ".jpg" }));
-export const categories = [
-  "Full stack",
-  "Programming",
-  "Databases",
-  "Frontend",
-  "Testing",
-];
-export const courses = [
-  [
-    "java",
-    "Java Full Stack Development",
-    0,
-    24,
-    18900,
-    1,
-    "Build a Java service and connect it to a browser interface.",
-    "Basic programming and HTML",
-    "Model a book catalogue with Java classes. Expose search through a Spring API and display the results in a responsive web page.",
-    [
-      ["Java classes", "Define a Book with a title and author"],
-      ["Spring controllers", "Return catalogue entries as JSON"],
-      ["Web clients", "Display results and handle empty searches"],
-    ],
+export const samples = {
+  java: [
     "Objects and fields",
     'Book book = new Book("Dune");',
     "book.title",
     "Dune",
   ],
-  [
-    "python",
-    "Python Programming",
-    1,
-    8,
-    4900,
-    1,
-    "Turn everyday tasks into small, reusable Python scripts.",
-    "No previous coding experience",
-    "Start with values and expressions. Work up to a command-line spending tracker that reads a file and summarizes purchases by category.",
-    [
-      ["Variables", "Store and update a running total"],
-      ["Loops and functions", "Group purchases by category"],
-      ["File handling", "Read a CSV report and handle missing rows"],
-    ],
-    "Updating a variable",
-    "total = 10",
-    "total = total + 5",
-    "15",
-  ],
-  [
-    "mern",
-    "MERN Stack Development",
-    0,
-    20,
-    15900,
-    0,
-    "Connect React, Express and MongoDB in a complete task planner.",
-    "JavaScript functions and arrays",
-    "Follow a task from a React form through a Node API to a MongoDB collection. Handle failed requests and keep the list in sync.",
-    [
-      ["React state", "Build a controlled task form"],
-      ["Express routes", "Validate incoming task data"],
-      ["MongoDB", "Persist tasks and retrieve the latest list"],
-    ],
+  python: ["Updating a variable", "total = 10", "total = total + 5", "15"],
+  mern: [
     "Adding a task",
     'const tasks = ["Read"]',
     '[...tasks, "Code"]',
     '["Read", "Code"]',
   ],
-  [
-    "sql",
-    "SQL and Database Management",
-    2,
-    10,
-    6500,
-    2,
-    "Answer practical questions with tables, joins and reports.",
-    "Familiarity with spreadsheets",
-    "Organize a small shop database. Learn why keys matter, how to connect orders to customers and how to summarize revenue.",
-    [
-      ["Tables", "Design a table with a primary key"],
-      ["Joins", "Match orders to customers"],
-      ["Aggregates", "Compare sales by month"],
-    ],
+  sql: [
     "Counting rows",
     "Orders table has three rows",
     "SELECT COUNT(*) FROM orders",
     "3",
   ],
-  [
-    "frontend",
-    "Frontend Web Development",
-    3,
-    12,
-    8500,
-    0,
-    "Create accessible, responsive sites with HTML, CSS and JavaScript.",
-    "No previous coding experience",
-    "Build a portfolio that works with a keyboard and adapts to screen sizes. Use browser tools to refine spacing and interaction.",
-    [
-      ["Semantic HTML", "Structure a portfolio page"],
-      ["Responsive CSS", "Build a fluid project grid"],
-      ["JavaScript events", "Add a keyboard-friendly menu"],
-    ],
+  frontend: [
     "Spacing with CSS",
     "html { font-size: 16px }",
     ".card { padding: 2rem }",
     "32px padding on each side",
   ],
-  [
-    "testing",
-    "Software Testing Fundamentals",
-    4,
-    6,
-    3900,
-    2,
-    "Design test cases, investigate defects and write useful reports.",
-    "Basic browser skills",
-    "Take a sample booking form from requirements to a regression checklist. Learn how to describe a failure so someone else can reproduce it.",
-    [
-      ["Requirements", "Identify acceptance criteria"],
-      ["Test design", "Choose boundary values"],
-      ["Defect reports", "Document steps and expected behavior"],
-    ],
+  testing: [
     "Boundary values",
     "Allowed quantity is 1 to 10",
     "Try 0, 1, 10 and 11",
     "Reject 0 and 11",
   ],
-].map(
-  (
-    [
-      slug,
-      title,
-      category,
-      weeks,
-      fee,
-      teacher,
-      summary,
-      needs,
-      description,
-      subjects,
-      lesson,
-      ...slides
-    ],
-    index,
-  ) => ({
-    id: index + 1,
-    slug,
-    title,
-    category: categories[category],
-    weeks,
-    fee,
-    teacher: faculty[teacher],
-    summary,
-    needs,
-    description,
-    subjects,
-    objectives: subjects.map(([, goal]) => goal),
-    thumbnail: "/media/" + slug + ".svg",
-    demo: { lesson, slides, url: "/media/" + slug + ".mp4" },
-  }),
-);
+};
 export const reviews = [
   [
     "Nina",
@@ -213,7 +58,7 @@ export const faqs = [
   ],
   [
     "Which courses can I explore?",
-    "Browse the sample catalogue by topic, fee or duration. Each course includes a syllabus and a short preview.",
+    "Browse published courses by category, fee or duration. Check each course for the current syllabus.",
   ],
   [
     "Can I learn on my own schedule?",
@@ -221,7 +66,7 @@ export const faqs = [
   ],
   [
     "Can I pay in instalments?",
-    "The full final course fee is required in one payment. Prices shown here are examples. Checkout is unavailable in this preview.",
+    "The full final course fee is required in one payment. The catalogue shows the configured price after any fixed discount. Checkout is unavailable in this preview.",
   ],
   [
     "When does enrollment start?",
@@ -249,7 +94,7 @@ export const faqs = [
   ],
   [
     "How long will I have course access?",
-    "Validity depends on the course. Final access periods must be published before enrollment opens.",
+    "Validity depends on the course. Each course lists its access period in days.",
   ],
   [
     "Where can I get technical support?",

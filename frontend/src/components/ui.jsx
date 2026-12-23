@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
 import { Clock, ArrowRight, Search } from "lucide-react";
-import { courses } from "../features/public/data";
-export const money = (value) => "₹" + value.toLocaleString("en-IN");
+import { money } from "../features/public/catalogue";
 export function Heading({ title, to, label = "View all", children }) {
   return (
     <div className="heading">
@@ -61,7 +60,7 @@ export function CourseGrid({ items }) {
   return items.length ? (
     <div className="grid3">
       {items.map((course) => (
-        <CourseCard key={course.id} course={course} />
+        <CourseCard key={course.slug} course={course} />
       ))}
     </div>
   ) : (
@@ -71,10 +70,10 @@ export function CourseGrid({ items }) {
 export function CourseCard({ course: c }) {
   return (
     <article className="card course">
-      <img src={c.thumbnail} alt="" loading="lazy" />
+      <img src={"/media/" + c.thumbnail + ".svg"} alt="" loading="lazy" />
       <div className="pad stack">
         <div className="row">
-          <small>Sample · {c.category}</small>
+          <small>{c.category}</small>
           <span className="icon-label">
             <Clock />
             {c.weeks} weeks
@@ -82,12 +81,13 @@ export function CourseCard({ course: c }) {
         </div>
         <h3>{c.title}</h3>
         <p>{c.summary}</p>
-        <Link className="icon-label author" to={"/faculty/" + c.teacher.id}>
-          <img alt="" src={c.teacher.photo} />
-          {c.teacher.name} · Demo faculty
-        </Link>
+        {c.teachers.map((p) => (
+          <Link className="textlink" key={p.id} to={"/faculty/" + p.id}>
+            {p.name}
+          </Link>
+        ))}
         <div className="row price">
-          <strong>{money(c.fee)}</strong>
+          <strong>{money(c)}</strong>
           <Link
             className="textlink"
             to={"/courses/" + c.slug}
@@ -114,25 +114,22 @@ export function FacultyGrid({ items }) {
 export function FacultyCard({ person: p }) {
   return (
     <article className="card pad stack">
-      <img className="portrait" src={p.photo} alt="" loading="lazy" />
-      <small>Demo profile · Stock photo</small>
+      <span className="avatar">{p.name[0]}</span>
       <h3>{p.name}</h3>
       <b>
         {p.area} · {p.years} years
       </b>
       <p>{p.degree}</p>
       <div>
-        {courses
-          .filter((c) => c.teacher.id === p.id)
-          .map((c) => (
-            <Link
-              className="block underline"
-              key={c.id}
-              to={"/courses/" + c.slug}
-            >
-              {c.title}
-            </Link>
-          ))}
+        {p.courses.map((c) => (
+          <Link
+            className="block underline"
+            key={c.slug}
+            to={"/courses/" + c.slug}
+          >
+            {c.title}
+          </Link>
+        ))}
       </div>
       <Link className="textlink" to={"/faculty/" + p.id}>
         View Faculty <ArrowRight />
@@ -143,7 +140,7 @@ export function FacultyCard({ person: p }) {
 export function Empty() {
   return (
     <p role="status" className="panel">
-      No matches. Try a shorter search or clear the filters.
+      Nothing to show yet. Check your filters or return later.
     </p>
   );
 }
@@ -170,4 +167,43 @@ export function Missing() {
       </Link>
     </Page>
   );
+}
+export function Syllabus({ subjects }) {
+  return subjects.length ? (
+    subjects.map((s) => (
+      <details key={s.code}>
+        <summary>
+          {s.code} · {s.name}
+        </summary>
+        <p>{s.description}</p>
+        {s.modules.map((m) => (
+          <section key={m.name} className="pad">
+            <h3>{m.name}</h3>
+            <p>{m.description}</p>
+            <ol className="list-decimal pl-6">
+              {m.topics.map((t) => (
+                <li key={t.name}>
+                  <b>{t.name}</b> · {t.description}
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))}
+      </details>
+    ))
+  ) : (
+    <p>No syllabus available yet.</p>
+  );
+}
+export function CatalogueState({ state }) {
+  return state.loading ? (
+    <p role="status">Loading catalogue…</p>
+  ) : state.error ? (
+    <p role="alert">
+      Catalogue unavailable.{" "}
+      <button className="textlink" onClick={() => state.refresh()}>
+        Retry
+      </button>
+    </p>
+  ) : null;
 }

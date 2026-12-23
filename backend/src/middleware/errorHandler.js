@@ -14,5 +14,12 @@ export function errorHandler(err, req, res, next) {
   const [code, message] = known ? [err.code, err.message] : errors.get(status);
   res
     .status(status)
-    .json({ error: { code, message, details: [] }, requestId: req.id });
+    .json({
+      error: {
+        code,
+        message,
+        details: known && Array.isArray(err.details) ? err.details : [],
+      },
+      requestId: req.id,
+    });
 }

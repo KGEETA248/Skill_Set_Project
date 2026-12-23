@@ -1,3 +1,4 @@
+import { Syllabus } from "../../components/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { account, dashboard } from "../../api/account";
@@ -41,31 +42,95 @@ function Identifier({ person }) {
 export function Welcome() {
   const { user } = useSession();
   return (
-    <Records path={dashboard(user)}>
-      {(person) => (
-        <section className="panel stack">
-          <h1>Welcome, {person.fullName}</h1>
-          <Identifier person={person} />
-          <p>{person.email}</p>
-          {person.role === "ADMIN" && (
-            <Link className="btn" to="/admin/faculty/create">
-              Create faculty account
+    <>
+      <Records path={dashboard(user)}>
+        {(person) => (
+          <section className="panel stack">
+            <h1>Welcome, {person.fullName}</h1>
+            <Identifier person={person} />
+            <p>{person.email}</p>
+            {person.role === "ADMIN" && (
+              <Link className="btn" to="/admin/faculty/create">
+                Create faculty account
+              </Link>
+            )}
+            {person.role === "STUDENT" && (
+              <Link className="btn" to="/courses">
+                Explore Courses
+              </Link>
+            )}
+            <Link
+              className="textlink"
+              to={"/" + person.role.toLowerCase() + "/profile"}
+            >
+              Manage my profile →
             </Link>
+          </section>
+        )}
+      </Records>
+      {user.role === "ADMIN" && (
+        <Records path="/admin/summary">
+          {(counts) => (
+            <section className="stack">
+              <h2>Academic overview</h2>
+              <p>Totals include historical records.</p>
+              <div className="metrics">
+                {Object.entries(counts).map(([name, value]) => (
+                  <Link
+                    className="card pad"
+                    key={name}
+                    to={
+                      "/admin/" +
+                      (name.includes("students")
+                        ? "students"
+                        : name.includes("faculty")
+                          ? "faculty"
+                          : name.includes("subjects")
+                            ? "subjects"
+                            : name.includes("batches")
+                              ? "batches"
+                              : "courses")
+                    }
+                  >
+                    <strong>{value}</strong>
+                    {name}
+                  </Link>
+                ))}
+              </div>
+              <div className="actions">
+                <Link className="btn" to="/admin/courses/create">
+                  Create course
+                </Link>
+                <Link className="textlink" to="/admin/subjects">
+                  Manage syllabus →
+                </Link>
+              </div>
+            </section>
           )}
-          {person.role === "STUDENT" && (
-            <Link className="btn" to="/courses">
-              Explore Courses
-            </Link>
-          )}
-          <Link
-            className="textlink"
-            to={"/" + person.role.toLowerCase() + "/profile"}
-          >
-            Manage my profile →
-          </Link>
-        </section>
+        </Records>
       )}
-    </Records>
+      {user.role === "FACULTY" && (
+        <Records path="/faculty/scope">
+          {(rows) => (
+            <section className="stack">
+              <h2>My teaching scope</h2>
+              {!rows.length && <p>No current assignments.</p>}
+              {rows.map((r, i) => (
+                <article className="card pad stack" key={i}>
+                  <h3>{r.title}</h3>
+                  {r.batch && (
+                    <p>
+                      {r.batch} · {r.status} · {r.starts} to {r.ends}
+                    </p>
+                  )}
+                  <Syllabus subjects={r.subjects} />
+                </article>
+              ))}
+            </section>
+          )}
+        </Records>
+      )}
+    </>
   );
 }
 export function Profile() {

@@ -66,7 +66,7 @@ users.post("/admin/faculty", limit(30), (req, res) =>
 for (const kind of ["faculty", "students"]) {
   users.get("/admin/" + kind, async (req, res) => {
     const rows = await pool.query(
-      `SELECT u.id,u.full_name AS "fullName",u.email,u.status,u.role,coalesce(f.faculty_id,s.student_id) AS "accountId"
+      `SELECT u.id,u.full_name AS "fullName",u.email,u.status,u.role,f.specialization,coalesce(f.faculty_id,s.student_id) AS "accountId"
  FROM users u LEFT JOIN faculty_profiles f ON u.id=f.user_id LEFT JOIN student_profiles s ON u.id=s.user_id WHERE u.role=$1 ORDER BY u.created_at DESC`,
       [kind === "faculty" ? "FACULTY" : "STUDENT"],
     );

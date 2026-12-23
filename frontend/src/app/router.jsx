@@ -1,15 +1,18 @@
+import { Academic } from "../features/admin/Academic";
+import { Directory } from "../features/admin/People";
+import "../styles/academics.css";
 import { SessionProvider } from "../context/Session";
 import RequireAccess from "../routes/RequireAccess";
 import { Auth, forms } from "../features/auth/Auth";
 import Dashboard from "../layouts/Dashboard";
 import { Welcome, Profile as MyProfile } from "../features/profile/Account";
-import { Accounts, CreateFaculty } from "../features/admin/Accounts";
+import { CreateFaculty } from "../features/admin/Accounts";
 import "../styles/account.css";
 import { createBrowserRouter } from "react-router-dom";
 import App from "./App";
 import PublicLayout from "../layouts/PublicLayout";
 import { Home, About } from "../features/public/Home";
-import { Catalogue, Course } from "../features/courses/Courses";
+import { Catalogue, Course, Sample } from "../features/courses/Courses";
 import { Faculty, Profile } from "../features/faculty/Faculty";
 import { Contact, FAQ, Notice } from "../features/public/Support";
 import { Missing } from "../components/ui";
@@ -33,17 +36,40 @@ export const router = createBrowserRouter([
               { path: role.toLowerCase() + "/profile", element: <MyProfile /> },
               ...(role === "ADMIN"
                 ? [
+                    ...Object.entries({
+                      categories: ["list"],
+                      subjects: ["list"],
+                      courses: ["list", "create", "detail", "edit"],
+                      batches: ["list", "create", "detail", "edit"],
+                      faculty: ["detail", "edit"],
+                      students: ["detail"],
+                    }).flatMap(([kind, modes]) =>
+                      modes.map((mode) => ({
+                        path:
+                          "admin/" +
+                          kind +
+                          {
+                            list: "",
+                            create: "/create",
+                            detail: "/:id",
+                            edit: "/:id/edit",
+                          }[mode],
+                        element: (
+                          <Academic key={kind + mode} kind={kind} mode={mode} />
+                        ),
+                      })),
+                    ),
                     {
                       path: "admin/faculty/create",
                       element: <CreateFaculty />,
                     },
                     {
                       path: "admin/faculty",
-                      element: <Accounts key="faculty" kind="faculty" />,
+                      element: <Directory key="faculty" kind="faculty" />,
                     },
                     {
                       path: "admin/students",
-                      element: <Accounts key="students" kind="students" />,
+                      element: <Directory key="students" kind="students" />,
                     },
                   ]
                 : []),
@@ -67,7 +93,8 @@ export const router = createBrowserRouter([
           { path: "about", element: <About /> },
           { path: "courses", element: <Catalogue /> },
           { path: "courses/:slug", element: <Course /> },
-          { path: "courses/:slug/demo", element: <Course preview /> },
+          { path: "samples/:slug", element: <Sample /> },
+          { path: "courses/:slug/demo", element: <Sample /> },
           { path: "faculty", element: <Faculty /> },
           { path: "faculty/:id", element: <Profile /> },
           { path: "enquiry", element: <Contact key="enquiry" enquiry /> },

@@ -9,7 +9,7 @@ import {
 } from "react-router-dom";
 import { useState, useRef, useEffect } from "react";
 import { Search, Menu, X } from "lucide-react";
-import { courses } from "../features/public/data";
+import { useCatalogue } from "../features/public/catalogue";
 const links = [
   ["/", "Home"],
   ["/about", "About Us"],
@@ -83,6 +83,7 @@ function Header() {
   );
 }
 function Footer() {
+  const { courses } = useCatalogue();
   return (
     <footer>
       <div className="wrap">
@@ -103,9 +104,9 @@ function Footer() {
             ))}
           </div>
           <div>
-            <b>Sample courses</b>
-            {courses.map((c) => (
-              <Link key={c.id} to={"/courses/" + c.slug}>
+            <b>Courses</b>
+            {courses.slice(0, 6).map((c) => (
+              <Link key={c.slug} to={"/courses/" + c.slug}>
                 {c.title}
               </Link>
             ))}

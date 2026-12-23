@@ -3,6 +3,15 @@ import pg from "pg";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 const tables = [
+  "course_categories",
+  "courses",
+  "subjects",
+  "modules",
+  "topics",
+  "batches",
+  "faculty_assignments",
+  "fee_configurations",
+  "completion_criteria",
   "users",
   "student_profiles",
   "faculty_profiles",
@@ -53,8 +62,19 @@ try {
       )
     ).rows.map((row) => row.table_name);
   const before = await existing();
-  console.log("Existing auth table names", before);
+  console.log("Existing application table names", before);
   if (before.length && !before.includes("auth_migrations")) throw Error();
+  if (process.env.PHASE03_ONLY === "yes") {
+    const history = await client.query(
+      "SELECT name FROM public.auth_migrations",
+    );
+    if (
+      before.length !== 8 ||
+      history.rows.length !== 1 ||
+      !history.rows[0].name.startsWith("1780000000000_auth")
+    )
+      throw Error();
+  }
   if (
     !(
       await client.query(
@@ -75,12 +95,13 @@ try {
     log: () => {},
   });
   const after = await existing();
-  console.log("Auth schema inventory", after);
+  console.log("Application schema inventory", after);
   const history = await client.query(
     "SELECT count(*)::int AS count FROM public.auth_migrations",
   );
   console.log("Migration count", history.rows[0].count);
-  if (after.length !== 8 || !history.rows[0].count) throw Error();
+  if (after.length !== tables.length + 1 || !history.rows[0].count)
+    throw Error();
 } catch (e) {
   console.error(
     "Development migration stopped",

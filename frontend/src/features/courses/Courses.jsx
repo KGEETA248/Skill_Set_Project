@@ -1,16 +1,18 @@
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { useState, useEffect } from "react";
-import { courses, categories } from "../public/data";
+import { useEffect, useState } from "react";
 import {
   Page,
-  Accordion,
   CourseGrid,
   Missing,
   Select,
   SearchBar,
-  money,
+  CatalogueState,
+  Syllabus,
 } from "../../components/ui";
+import { useCatalogue, money, amount } from "../public/catalogue";
+import { samples } from "../public/data";
 export function Catalogue() {
+  const state = useCatalogue();
   const [params, set] = useSearchParams();
   const field = (key) => ({
     value: params.get(key) || "",
@@ -24,27 +26,36 @@ export function Catalogue() {
   const query = field("q"),
     category = field("category"),
     duration = field("duration"),
+    currency = field("currency"),
     fee = field("fee"),
     sort = field("sort");
+  const focus = params.has("search");
   useEffect(() => {
-    if (params.get("search"))
-      document.querySelector("input[type=search]")?.focus();
-  }, [params.get("search")]);
-  const items = courses.filter(
+    if (focus) document.querySelector("input[type=search]")?.focus();
+  }, [focus]);
+  const currencies = [...new Set(state.courses.map((c) => c.currency))];
+  const price = (c) => Number(amount(c.fee - c.discount, c.currency));
+  const items = state.courses.filter(
     (c) =>
-      [c.title, c.summary, c.category, c.teacher.name]
+      [c.title, c.summary, c.category, ...c.teachers.map((p) => p.name)]
         .join(" ")
         .toLowerCase()
         .includes(query.value.trim().toLowerCase()) &&
       (!category.value || category.value === c.category) &&
       (!duration.value ||
         (duration.value === "Up to 12 weeks" ? c.weeks <= 12 : c.weeks > 12)) &&
-      (!fee.value ||
-        (fee.value === "Under ₹8,000" ? c.fee < 8000 : c.fee >= 8000)),
+      (!currency.value || c.currency === currency.value) &&
+      (!fee.value || price(c) <= Number(fee.value)),
   );
   const sorts = new Map([
-    ["Lowest fee", (a, b) => a.fee - b.fee],
-    ["Highest fee", (a, b) => b.fee - a.fee],
+    [
+      "Lowest fee",
+      (a, b) => a.currency.localeCompare(b.currency) || price(a) - price(b),
+    ],
+    [
+      "Highest fee",
+      (a, b) => a.currency.localeCompare(b.currency) || price(b) - price(a),
+    ],
     ["Shortest first", (a, b) => a.weeks - b.weeks],
     ["Title A–Z", (a, b) => a.title.localeCompare(b.title)],
   ]);
@@ -52,114 +63,131 @@ export function Catalogue() {
   return (
     <Page
       title="Explore courses"
-      intro="Sample catalogue · All course details, prices and instructors are illustrative."
+      intro="Browse published courses. Fee sorting groups prices by currency without exchange-rate conversions."
     >
       <SearchBar label="Search courses or faculty" {...query} />
       <div className="filters">
-        <Select label="Category" options={categories} {...category} />
+        <Select label="Category" options={state.categories} {...category} />
         <Select
           label="Duration"
           options={["Up to 12 weeks", "Over 12 weeks"]}
           {...duration}
         />
-        <Select
-          label="Fee"
-          options={["Under ₹8,000", "₹8,000 and above"]}
-          {...fee}
-        />
+        <Select label="Currency" options={currencies} {...currency} />
+        <label>
+          Maximum final fee
+          <input
+            type="number"
+            min="0"
+            step="any"
+            value={fee.value}
+            onChange={(e) => fee.onChange(e.target.value)}
+          />
+        </label>
         <Select label="Sort by" options={[...sorts.keys()]} {...sort} />
       </div>
       <div className="row">
-        <b role="status">
-          {items.length} {items.length === 1 ? "course" : "courses"}
-        </b>
+        <b role="status">{items.length} courses</b>
         <button className="textlink" onClick={() => set({})}>
           Clear filters
         </button>
       </div>
-      <CourseGrid items={items} />
+      {state.error || state.loading ? (
+        <CatalogueState state={state} />
+      ) : (
+        <CourseGrid items={items} />
+      )}
+      <Link to="/samples/python" className="textlink">
+        Watch standalone sample lessons →
+      </Link>
     </Page>
   );
 }
-export function Course({ preview = false }) {
+export function Sample() {
   const { slug } = useParams();
-  const [notice, set] = useState("");
-  const c = courses.find((item) => item.slug === slug);
-  if (!c) return <Missing />;
-  const path = "/courses/" + slug;
-  const teacher = (
-    <Link className="textlink" to={"/faculty/" + c.teacher.id}>
-      Demo faculty · {c.teacher.name} · {c.teacher.area}
-    </Link>
+  if (!Object.hasOwn(samples, slug)) return <Missing />;
+  const [title, ...lines] = samples[slug];
+  return (
+    <Page
+      title={title}
+      intro="Standalone demonstration · Silent sample only. This clip is independent of the published catalogue."
+    >
+      <video
+        className="video"
+        key={slug}
+        controls
+        playsInline
+        preload="metadata"
+        poster={"/media/" + slug + ".svg"}
+        aria-label={title}
+        src={"/media/" + slug + ".mp4"}
+      />
+      <ol className="stack panel">
+        {lines.map((line, i) => (
+          <li key={line}>
+            <b>{["Start", "Step", "Result"][i]}</b> <code>{line}</code>
+          </li>
+        ))}
+      </ol>
+      <div className="actions">
+        {Object.entries(samples).map(([key, [name]]) => (
+          <Link className="textlink" key={key} to={"/samples/" + key}>
+            {name}
+          </Link>
+        ))}
+      </div>
+      <Link className="btn" to="/courses">
+        Explore courses
+      </Link>
+    </Page>
   );
-  if (preview)
+}
+export function Course() {
+  const { slug } = useParams();
+  const state = useCatalogue();
+  const [notice, set] = useState("");
+  if (state.error || state.loading)
     return (
-      <Page
-        title={c.demo.lesson}
-        intro={
-          "Sample lesson from " +
-          c.title +
-          " · Silent 15-second example. No paid recording is included."
-        }
-      >
-        <video
-          className="video"
-          key={slug}
-          controls
-          playsInline
-          preload="metadata"
-          poster={c.thumbnail}
-          aria-label={c.demo.lesson}
-          src={c.demo.url}
-        >
-          Video playback unavailable.
-        </video>
-        <h2>Lesson overview</h2>
-        <p>
-          Read the starting example, predict what the next step does, then
-          compare your answer with the result.
-        </p>
-        <ol className="stack panel">
-          {c.demo.slides.map((line, i) => (
-            <li key={line}>
-              <b>{["Start", "Step", "Result"][i]}</b> <code>{line}</code>
-            </li>
-          ))}
-        </ol>
-        {teacher}
-        <p>
-          {c.summary} {c.weeks} weeks · {money(c.fee)}
-        </p>
-        <Link className="btn" to={path}>
-          View {c.title}
-        </Link>
+      <Page title="Course">
+        <CatalogueState state={state} />
       </Page>
     );
+  const c = state.courses.find((item) => item.slug === slug);
+  if (!c) return <Missing />;
   return (
     <Page
       title={c.title}
-      intro={"Sample course · " + c.category + " · Recorded lessons"}
+      intro={
+        c.category +
+        " · " +
+        c.weeks +
+        " weeks · " +
+        c.access_days +
+        " days of access"
+      }
     >
       <div className="split">
-        <img className="cover" src={c.thumbnail} alt="" />
+        <img className="cover" src={"/media/" + c.thumbnail + ".svg"} alt="" />
         <section className="stack">
           <p>{c.description}</p>
-          {teacher}
-          <h3>
-            {money(c.fee)} · {c.weeks} weeks
-          </h3>
-          <div className="actions">
-            <Link className="btn" to={path + "/demo"}>
-              Demo lesson
+          {c.teachers.map((p) => (
+            <Link className="textlink" key={p.id} to={"/faculty/" + p.id}>
+              {p.name} · {p.area}
             </Link>
-            <button className="btn secondary-action" onClick={() => set(slug)}>
-              Enroll Now
-            </button>
-          </div>
+          ))}
+          <h3>{money(c)} · Full payment</h3>
+          {c.discount > 0 && (
+            <p>
+              Original {c.currency} {amount(c.fee, c.currency)} · Discount{" "}
+              {amount(c.discount, c.currency)}
+            </p>
+          )}
+          <button className="btn" onClick={() => set(slug)}>
+            Enroll Now · Phase 04
+          </button>
           {notice === slug && (
             <p role="status">
-              Checkout and enrollment open in Phase 04. No enrollment has been
-              made.
+              Checkout and enrollment are unavailable until Phase 04.
             </p>
           )}
           <Link className="textlink" to={"/enquiry?course=" + slug}>
@@ -168,44 +196,29 @@ export function Course({ preview = false }) {
         </section>
       </div>
       <h2>Learning objectives</h2>
-      <ul className="list-disc pl-6">
-        {c.objectives.map((goal) => (
-          <li key={goal}>{goal}</li>
-        ))}
-      </ul>
+      <p className="whitespace-pre-line">{c.objectives}</p>
       <p>
-        <b>Prerequisites</b> · {c.needs}
+        <b>Eligibility</b> · {c.eligibility}
+      </p>
+      <p>
+        <b>Prerequisites</b> · {c.prerequisites}
       </p>
       <h2>Subjects and syllabus</h2>
-      <Accordion
-        items={c.subjects.map(([name, goal]) => [
-          name,
-          goal +
-            ". Practice this step in the course project and review your work.",
-        ])}
-      />
-      <h2>Assessment and completion</h2>
+      <Syllabus subjects={c.subjects} />
+      <h2>Completion criteria</h2>
       <p>
-        Practice with assignments reviewed by faculty. Scheduled examinations
-        follow course-specific rules. A certificate requires meeting the
-        completion criteria, faculty recommendation and admin approval.
+        {c.lessons} lessons · {c.assignments} assignments · {c.exams}{" "}
+        examinations · Minimum {c.passing}%. Certificates also require faculty
+        recommendation and admin approval.
       </p>
-      <HeadingRelated course={c} />
+      {state.courses.length > 1 && (
+        <>
+          <h2>More courses</h2>
+          <CourseGrid
+            items={state.courses.filter((x) => x !== c).slice(0, 3)}
+          />
+        </>
+      )}
     </Page>
-  );
-}
-function HeadingRelated({ course }) {
-  const others = courses
-    .filter((c) => c !== course)
-    .sort(
-      (a, b) =>
-        Number(b.teacher === course.teacher) -
-        Number(a.teacher === course.teacher),
-    );
-  return (
-    <>
-      <h2>Related courses</h2>
-      <CourseGrid items={others.slice(0, 3)} />
-    </>
   );
 }

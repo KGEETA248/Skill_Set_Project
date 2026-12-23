@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from "react-router-dom";
 import { useState } from "react";
-import { faqs, courses } from "./data";
+import { useCatalogue } from "./catalogue";
+import { faqs } from "./data";
 import { Page, Accordion, SearchBar, Empty } from "../../components/ui";
 export function FAQ() {
   const [query, set] = useState("");
@@ -26,6 +27,7 @@ export function FAQ() {
 }
 export function Contact({ enquiry = false }) {
   const [params] = useSearchParams();
+  const { courses } = useCatalogue();
   const [errors, set] = useState({});
   const [checked, confirm] = useState(false);
   const fields = [
@@ -99,10 +101,14 @@ export function Contact({ enquiry = false }) {
                 {type === "textarea" ? (
                   <textarea {...props} rows={5} />
                 ) : type === "select" ? (
-                  <select {...props} defaultValue={params.get("course") || ""}>
-                    <option value="">Choose a sample course</option>
+                  <select
+                    key={courses.length}
+                    {...props}
+                    defaultValue={params.get("course") || ""}
+                  >
+                    <option value="">Choose a course</option>
                     {courses.map((c) => (
-                      <option key={c.id} value={c.slug}>
+                      <option key={c.slug} value={c.slug}>
                         {c.title}
                       </option>
                     ))}
@@ -174,7 +180,7 @@ const drafts = {
   ],
   terms: [
     "Terms and Conditions",
-    "The catalogue and profiles are examples. The proposed learning model limits course materials to authorized students. Account responsibilities, content permissions and access conditions still require review.",
+    "The catalogue lists published courses. The proposed learning model limits course materials to authorized students. Account responsibilities, content permissions and access conditions still require review.",
   ],
   "refund-policy": [
     "Refund Policy",

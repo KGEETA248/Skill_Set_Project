@@ -1,3 +1,5 @@
+import { useCatalogue } from "./catalogue";
+import { CatalogueState } from "../../components/ui";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -19,7 +21,7 @@ import {
   Accordion,
   Page,
 } from "../../components/ui";
-import { courses, categories, faculty, reviews, faqs } from "./data";
+import { reviews, faqs } from "./data";
 import hero from "../../assets/learner.svg";
 const icons = [Layers, CodeXml, Database, PanelsTopLeft, Bug];
 function Benefits() {
@@ -77,7 +79,12 @@ function Testimonials() {
             <blockquote>“{quote}”</blockquote>
             <figcaption className="icon-label">
               <b className="avatar">{name[0]}</b>
-              {name} · {courses[id].title}
+              {name} ·{" "}
+              {
+                { 1: "Python sample", 3: "SQL sample", 4: "Frontend sample" }[
+                  id
+                ]
+              }
             </figcaption>
           </figure>
         ))}
@@ -86,6 +93,9 @@ function Testimonials() {
   );
 }
 export function Home() {
+  const state = useCatalogue();
+  const { courses, categories, faculty } = state;
+  const featured = courses.filter((c) => c.featured);
   return (
     <>
       <section className="hero">
@@ -105,7 +115,7 @@ export function Home() {
               <Link className="btn" to="/courses">
                 Explore Courses <ArrowRight />
               </Link>
-              <Link className="icon-label" to="/courses/python/demo">
+              <Link className="icon-label" to="/samples/python">
                 <PlayCircle />
                 Watch sample lesson
               </Link>
@@ -120,9 +130,13 @@ export function Home() {
           to="/courses"
           label="All courses"
         />
+        <CatalogueState state={state} />
+        {!categories.length && !state.loading && !state.error && (
+          <p>No published courses yet.</p>
+        )}
         <div className="five">
           {categories.map((name, i) => {
-            const Icon = icons[i];
+            const Icon = icons[i % icons.length];
             return (
               <Link
                 key={name}
@@ -137,19 +151,33 @@ export function Home() {
         </div>
       </section>
       <section className="wrap section">
-        <Heading title="Featured courses" to="/courses" />
-        <CourseGrid items={courses.slice(0, 3)} />
+        <Heading
+          title={featured.length ? "Featured courses" : "Latest courses"}
+          to="/courses"
+        />
+        <CourseGrid
+          items={(featured.length ? featured : courses).slice(0, 3)}
+        />
       </section>
       <Benefits />
-      <section className="wrap section">
-        <Heading title="Popular courses" to="/courses">
-          <p>Sample selection for this preview</p>
-        </Heading>
-        <CourseGrid items={courses.slice(3)} />
-      </section>
+      {courses.length > 3 && (
+        <section className="wrap section">
+          <Heading title="More courses" to="/courses" />
+          <CourseGrid
+            items={courses
+              .filter(
+                (c) =>
+                  !(featured.length ? featured : courses)
+                    .slice(0, 3)
+                    .includes(c),
+              )
+              .slice(0, 3)}
+          />
+        </section>
+      )}
       <section className="wrap section">
         <Heading title="Meet the faculty" to="/faculty" />
-        <FacultyGrid items={faculty} />
+        <FacultyGrid items={faculty.slice(0, 3)} />
       </section>
       <Testimonials />
       <section className="wrap section">

@@ -26,22 +26,16 @@ Keep that terminal for restarts. A new secret invalidates previous signed cookie
 
 ## 3. Bootstrap one administrator
 
-Use a second private PowerShell terminal. Confirm the pooled connection is the authorized development database. Choose a controlled email and a unique password of 15–128 characters. This command trusts the operator's email verification. It never runs at server startup.
+In a fresh VS Code PowerShell terminal run the following only when creating the initial Admin on the authorized development database.
 
 ```powershell
-$env:ADMIN_NAME = Read-Host 'Administrator full name'
-$env:ADMIN_EMAIL = Read-Host 'Administrator email'
-$secretInput = Read-Host 'Administrator password' -AsSecureString
-try {
-  $env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $secretInput).Password
-  npm.cmd run admin:bootstrap -w backend
-} finally {
-  Remove-Item Env:ADMIN_PASSWORD,Env:ADMIN_EMAIL,Env:ADMIN_NAME -ErrorAction SilentlyContinue
-  $secretInput.Dispose()
-}
+Set-Location 'F:\Skill_Set_Project'
+npm.cmd run admin:bootstrap
 ```
 
-The script serializes creation and refuses another administrator or a duplicate email. Do not put passwords in command arguments. Do not run it for a routine restart.
+Enter your full name and a controlled email address. Enter your unique 15–128 character password twice. Password entry is hidden. Do not save Admin credentials in .env. If old environment variables are present, force guided mode with `npm.cmd run admin:bootstrap -w backend -- --interactive`.
+
+The bootstrap trusts operator verification of the email address and refuses another Admin. See [SKS-BUG-001](../phase-reports/SKS-BUG-001-report.md) for the read-only Neon verification query, sign-in steps, duplicate protection and the existing environment-based command with cleanup.
 
 ## 4. Test conventions
 

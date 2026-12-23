@@ -1,12 +1,18 @@
 # Skill Set
 
-Skill Set is an online tutorial and learning management platform for Admin, Faculty and Student users. Phase 01 adds the public website and sample lessons to the Phase 00 health API. The [architecture](architecture.md) describes future scope. Phase 02 adds authentication, administrator provisioning, profiles and three protected dashboard shells. Academic and payment modules remain deferred.
+Skill Set is an online tutorial and learning management platform for Admin, Faculty and Student users. Phase 01 adds the public website and sample lessons to the Phase 00 health API. The [architecture](architecture.md) describes future scope. Phase 02 adds authentication, administrator provisioning, profiles and three protected dashboard shells. Phase 03 adds Admin academic management, scoped Faculty views and a database-backed public catalogue. Payments and enrollment remain deferred.
+
+## Phase 03 review
+
+Start with [the completion report](docs/phase-reports/phase-03-report.md), [manual checks](docs/testing/phase-03.md), [API](docs/api/phase-03.md) and [schema](docs/database/phase-03.md). The verified Development migration is already applied. Start both applications with `npm.cmd run dev` from the project root. No seed data was added.
+
+Sign in to /admin/dashboard. Create an active category and draft course, select a currency and configure pricing and completion criteria. Under /admin/subjects add a subject, module and topic. Review the syllabus and publish from course details. Assign verified Faculty from a course, batch or Faculty profile. Public visibility needs separate approval on the assignment.
 
 ## Phase 02 development
 
 Read the [setup and 41 manual checks](docs/testing/phase-02.md) before starting. Authentication requires a private SESSION_SECRET. Configure Gmail SMTP with an app password in backend/.env before registration. See section 2 of the manual guide for verification and reset checks. The development-only migration is already applied. Do not rerun it on startup. Create the first administrator only through the protected bootstrap procedure.
 
-See the [Phase 02 report](docs/phase-reports/phase-02-report.md), [database design](docs/database/phase-02.md) and [API reference](docs/api/phase-02.md). Manual verification is pending.
+See the [Phase 02 report](docs/phase-reports/phase-02-report.md), [database design](docs/database/phase-02.md) and [API reference](docs/api/phase-02.md). Authentication and email verification were reported tested by the user. Recheck them during Phase 03 review.
 
 ## Local setup
 
@@ -38,11 +44,11 @@ Two npm workspaces share a lockfile. React Router renders the JavaScript SPA. Vi
 
 The user confirmed Neon connectivity during Phase 00. Recheck locally after any configuration changes. See the [Phase 00 report and walkthrough](docs/phase-reports/phase-00-report.md).
 
-## Phase 01 preview
+## Public website
 
 Use [the manual worksheet and implementation report](docs/phase-reports/phase-01-report.md) for review. If your existing installation predates Phase 01, stop development servers and run `npm.cmd ci` before restarting. Preserve local environment files.
 
-- Visit /courses to filter the six fictional records. Each course has a local silent video and a transcript under /courses/:slug/demo. Profiles are available under /faculty.
-- /enquiry and /contact validate sample entries only. They send nothing. /login and /register now use the authentication API. Checkout is deferred to Phase 04. Pricing, portraits, reviews and credentials shown on faculty profiles are illustrative. Policy pages are drafts.
+- Visit /courses for published records and /faculty for approved public profiles. The six silent sample clips are separate at /samples/python and its related links.
+- /enquiry and /contact validate sample entries only. They send nothing. /login and /register now use the authentication API. Checkout is deferred to Phase 04. Prices and approved profiles come from the database. Testimonials are illustrative. Policy pages are drafts.
 - /foundation retains the Phase 00 checker. Public content remains available independently of account services. A deployed host must handle client routes with an index.html fallback after API and static asset routing.
-- Development fixtures live in frontend/src/features/public/data.js. The app uses locally packaged Manrope and Lucide icons. Media provenance is documented in the report.
+- Standalone examples and FAQs live in frontend/src/features/public/data.js. The app uses locally packaged Manrope and Lucide icons. Media provenance is documented in the report.

@@ -6,9 +6,9 @@ import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 const planned = {
   ADMIN:
-    "Courses|Subjects|Faculty assignments|Student management|Batches|Enrollments|Library|Payments|Assignments|Examinations|Reports|Certificates|Announcements|Support|Settings",
+    "Enrollments|Library|Payments|Assignments|Examinations|Reports|Certificates|Announcements|Support|Settings",
   FACULTY:
-    "My Courses|My Subjects|My Batches|My Students|Recorded Classes|Study Materials|Library|Assignments|Submissions|Examinations|Student Performance|Student Doubts|Chat|Notifications",
+    "My Students|Recorded Classes|Study Materials|Library|Assignments|Submissions|Examinations|Student Performance|Student Doubts|Chat|Notifications",
   STUDENT:
     "My Courses|Recorded Classes|Study Materials|Library|Assignments|My Submissions|Quizzes and Examinations|My Progress|Fee Payments|Payment History|Certificates|Faculty Chat|Bookmarks|Notifications|Help and Support",
 };
@@ -51,6 +51,10 @@ export default function Dashboard() {
           <Link to="/change-password">Change password</Link>
           {user.role === "ADMIN" && (
             <>
+              <NavLink to="/admin/categories">Categories</NavLink>
+              <NavLink to="/admin/courses">Courses</NavLink>
+              <NavLink to="/admin/subjects">Subjects & curriculum</NavLink>
+              <NavLink to="/admin/batches">Batches</NavLink>
               <NavLink to="/admin/faculty/create">Create faculty</NavLink>
               <NavLink to="/admin/faculty" end>
                 Faculty accounts
