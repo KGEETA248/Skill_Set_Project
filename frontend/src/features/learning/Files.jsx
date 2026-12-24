@@ -55,6 +55,7 @@ export function Upload({
   refresh,
   slot = "file",
   assignment,
+  onScanned,
 }) {
   const [file, pick] = useState(null),
     [percent, progress] = useState(null),
@@ -130,6 +131,7 @@ export function Upload({
         if (xhr.status === 200) {
           pick(null);
           if (assignment) assignment.pending(false);
+          if (onScanned) return onScanned(xhr.response.data);
           refresh(
             assignment
               ? "Scanned and attached to the draft."

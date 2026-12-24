@@ -1,5 +1,13 @@
-import { Exams } from "../features/exams/Exams";
-import { Assignments } from "../features/assignments/Assignments";
+import { Suspense, lazy } from "react";
+const Exams = lazy(() =>
+  import("../features/exams/Exams").then((m) => ({ default: m.Exams })),
+);
+const Communication = lazy(() => import("../features/communication/Hub"));
+const Assignments = lazy(() =>
+  import("../features/assignments/Assignments").then((m) => ({
+    default: m.Assignments,
+  })),
+);
 import { Library } from "../features/library/Library";
 import { Studio } from "../features/learning/Studio";
 import { Learn } from "../features/learning/Learn";
@@ -38,9 +46,31 @@ export const router = createBrowserRouter([
           {
             element: <Dashboard />,
             children: [
+              ...[
+                "notifications",
+                "announcements",
+                "doubts",
+                "support",
+                ...(role === "ADMIN"
+                  ? ["communication", "communication-reports"]
+                  : ["chat"]),
+              ].flatMap((kind) =>
+                ["", "/:id"].map((suffix) => ({
+                  path: role.toLowerCase() + "/" + kind + suffix,
+                  element: (
+                    <Suspense fallback={<p>Loading…</p>}>
+                      <Communication key={kind} kind={kind} />
+                    </Suspense>
+                  ),
+                })),
+              ),
               ...["", "/:id"].map((suffix) => ({
                 path: role.toLowerCase() + "/assessments" + suffix,
-                element: <Exams key={suffix} />,
+                element: (
+                  <Suspense fallback={<p>Loading assessments…</p>}>
+                    <Exams key={suffix} />
+                  </Suspense>
+                ),
               })),
               { path: role.toLowerCase() + "/dashboard", element: <Welcome /> },
               { path: role.toLowerCase() + "/profile", element: <MyProfile /> },
@@ -53,7 +83,9 @@ export const router = createBrowserRouter([
               ].map((suffix) => ({
                 path: role.toLowerCase() + "/assignments" + suffix,
                 element: (
-                  <Assignments key={suffix} reports={suffix === "/reports"} />
+                  <Suspense fallback={<p>Loading assignments…</p>}>
+                    <Assignments key={suffix} reports={suffix === "/reports"} />
+                  </Suspense>
                 ),
               })),
               ...["", "/:id", "/:id/read"].map((suffix) => ({

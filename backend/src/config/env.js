@@ -2,6 +2,9 @@ import { z } from "zod";
 const minutes = z.coerce.number().int().min(1).max(10080);
 const port = z.coerce.number().int().min(1).max(65535);
 const schema = z.object({
+  ASSIGNMENT_REMINDER_MINUTES: minutes.optional(),
+  EXAM_REMINDER_MINUTES: minutes.optional(),
+  ACCESS_REMINDER_MINUTES: minutes.optional(),
   LEARNING_VIDEO_MB: z.coerce.number().int().min(1).max(2048).default(500),
   ASSIGNMENT_FILE_LIMIT: z.coerce.number().int().min(1).max(25).default(5),
   LEARNING_DOCUMENT_MB: z.coerce.number().int().min(1).max(100).default(20),

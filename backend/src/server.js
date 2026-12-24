@@ -1,3 +1,4 @@
+import { startNotices } from "./modules/communication/worker.js";
 import { app } from "./app.js";
 import { env } from "./config/env.js";
 import { pool } from "./config/database.js";
@@ -9,6 +10,7 @@ server.on("error", (err) => {
   logger.fatal({ code: err.code }, "API startup failed");
   process.exitCode = 1;
 });
+server.once("listening", startNotices);
 let stopping = false;
 function shutdown() {
   if (stopping) return;

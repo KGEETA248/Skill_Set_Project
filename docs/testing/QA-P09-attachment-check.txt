@@ -1,0 +1,8 @@
+Skill Set Development manual QA
+Attachment review for P09-004, P09-008, P09-025, P10-039 and P10-051.
+
+This text document contains only test instructions.
+1. Confirm the filename and preview match this document.
+2. Verify the download is available only to the authorized test account.
+3. Confirm the final line is present.
+End of QA document.

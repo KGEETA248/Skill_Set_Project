@@ -1,3 +1,4 @@
+import { Bell, CommunicationLinks } from "../features/communication/Bell";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useSession } from "../context/Session";
 import { dashboard } from "../api/account";
@@ -5,10 +6,9 @@ import { Logout } from "../features/auth/Auth";
 import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 const planned = {
-  ADMIN: "Enrollments|Reports|Certificates|Announcements|Support|Settings",
-  FACULTY: "My Students|Student Performance|Student Doubts|Chat|Notifications",
-  STUDENT:
-    "My Progress|Certificates|Faculty Chat|Bookmarks|Notifications|Help and Support",
+  ADMIN: "Enrollments|Reports|Certificates|Settings",
+  FACULTY: "My Students|Student Performance",
+  STUDENT: "My Progress|Certificates|Bookmarks",
 };
 export default function Dashboard() {
   const { user } = useSession();
@@ -82,6 +82,7 @@ export default function Dashboard() {
           <NavLink to={"/" + user.role.toLowerCase() + "/assessments"}>
             Quizzes and Examinations
           </NavLink>
+          <CommunicationLinks />
           <Logout />
           <details>
             <summary>Pending modules</summary>
@@ -96,6 +97,7 @@ export default function Dashboard() {
       <main id="private" tabIndex={-1} className="stack">
         <div className="row">
           <small>{user.role} · Skill Set</small>
+          <Bell key={"alerts" + pathname} />
           <details key={pathname}>
             <summary>{user.fullName}</summary>
             <div className="stack">

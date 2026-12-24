@@ -74,3 +74,38 @@ export async function confirmation({ email, title, amount, payment_id }) {
       "\nSee My Courses and Payment History in your account.",
   });
 }
+
+const escapeHtml = (value) =>
+  String(value).replace(
+    /[&<>"']/g,
+    (c) =>
+      ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[
+        c
+      ],
+  );
+export async function sendNotice({ email, event, notice, link }) {
+  if (
+    !transport ||
+    /[\r\n,;]/.test(email) ||
+    !/^\/(admin|faculty|student)\/[a-z0-9/-]+$/.test(link)
+  )
+    throw Object.assign(new Error("Unavailable"), { code: "CONFIG" });
+  const url = env.APP_ORIGIN + link;
+  await transport.sendMail({
+    from: { name: "Skill Set", address: env.SMTP_USER },
+    to: { address: email, name: "" },
+    subject: "Skill Set · Account activity",
+    messageId: "<notice-" + notice + "@skill-set.local>",
+    text:
+      event +
+      "\nSign in to view the update.\n" +
+      url +
+      "\nManage optional alerts in Notifications.",
+    html:
+      "<h2>Skill Set</h2><p>" +
+      escapeHtml(event) +
+      '</p><p><a href="' +
+      escapeHtml(url) +
+      '">Sign in to view the update</a></p><small>Manage optional alerts in Notifications.</small>',
+  });
+}

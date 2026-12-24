@@ -1,3 +1,4 @@
+import { communication } from "../modules/communication/routes.js";
 import { assessments } from "../modules/exams/routes.js";
 import { assignments } from "../modules/assignments/routes.js";
 import { library } from "../modules/library/routes.js";
@@ -32,6 +33,7 @@ routes.get("/health/ready", async (req, res, next) => {
 
 const protectedRoutes = Router();
 routes.use("/public", catalogue);
+protectedRoutes.use("/me/communication", authenticate, changed, communication);
 protectedRoutes.use(
   authenticate,
   changed,
