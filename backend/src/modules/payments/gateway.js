@@ -150,6 +150,8 @@ export async function settle(o, id, event) {
     );
     await db.query("INSERT INTO payment_mail(order_id) VALUES($1)", [o.id]);
     await audit(db, "payment.test_captured", o.user_id);
+    // Binding the test-only gateway event to this order keeps analytics independent of future mode changes.
+    await audit(db, "payment.test_order." + o.id, o.user_id);
     if (refunded) await audit(db, "payment.refund_review", o.user_id);
   });
   void deliver();

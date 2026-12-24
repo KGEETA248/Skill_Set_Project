@@ -1,3 +1,5 @@
+import { lazy, Suspense } from "react";
+const Insights = lazy(() => import("../analytics/Reports"));
 import { Syllabus } from "../../components/ui";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
@@ -68,47 +70,9 @@ export function Welcome() {
           </section>
         )}
       </Records>
-      {user.role === "ADMIN" && (
-        <Records path="/admin/summary">
-          {(counts) => (
-            <section className="stack">
-              <h2>Academic overview</h2>
-              <p>Totals include historical records.</p>
-              <div className="metrics">
-                {Object.entries(counts).map(([name, value]) => (
-                  <Link
-                    className="card pad"
-                    key={name}
-                    to={
-                      "/admin/" +
-                      (name.includes("students")
-                        ? "students"
-                        : name.includes("faculty")
-                          ? "faculty"
-                          : name.includes("subjects")
-                            ? "subjects"
-                            : name.includes("batches")
-                              ? "batches"
-                              : "courses")
-                    }
-                  >
-                    <strong>{value}</strong>
-                    {name}
-                  </Link>
-                ))}
-              </div>
-              <div className="actions">
-                <Link className="btn" to="/admin/courses/create">
-                  Create course
-                </Link>
-                <Link className="textlink" to="/admin/subjects">
-                  Manage syllabus →
-                </Link>
-              </div>
-            </section>
-          )}
-        </Records>
-      )}
+      <Suspense fallback={<p>Loading dashboard…</p>}>
+        <Insights dashboard />
+      </Suspense>
       {user.role === "FACULTY" && (
         <Records path="/faculty/scope">
           {(rows) => (

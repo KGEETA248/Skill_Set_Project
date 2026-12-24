@@ -6,8 +6,8 @@ import { Logout } from "../features/auth/Auth";
 import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 const planned = {
-  ADMIN: "Enrollments|Reports|Settings",
-  FACULTY: "My Students|Student Performance",
+  ADMIN: "Settings",
+  FACULTY: "My Students",
   STUDENT: "Bookmarks",
 };
 export default function Dashboard() {
@@ -84,6 +84,9 @@ export default function Dashboard() {
           </NavLink>
           <NavLink to={"/" + user.role.toLowerCase() + "/certificates"}>
             {user.role === "STUDENT" ? "My Certificates" : "Course completion"}
+          </NavLink>
+          <NavLink to={"/" + user.role.toLowerCase() + "/reports"}>
+            Reports Centre
           </NavLink>
           <CommunicationLinks />
           <Logout />

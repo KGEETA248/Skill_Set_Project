@@ -34,6 +34,7 @@ const Awards = lazy(() => import("../features/completion/Awards"));
 const Verify = lazy(() =>
   import("../features/completion/Awards").then((m) => ({ default: m.Verify })),
 );
+const ReportsCentre = lazy(() => import("../features/analytics/Reports"));
 export const router = createBrowserRouter([
   {
     path: "/verify-certificate",
@@ -93,6 +94,14 @@ export const router = createBrowserRouter([
                 ),
               },
               { path: role.toLowerCase() + "/dashboard", element: <Welcome /> },
+              {
+                path: role.toLowerCase() + "/reports",
+                element: (
+                  <Suspense fallback={<p>Loading reports…</p>}>
+                    <ReportsCentre />
+                  </Suspense>
+                ),
+              },
               { path: role.toLowerCase() + "/profile", element: <MyProfile /> },
               ...[
                 "",

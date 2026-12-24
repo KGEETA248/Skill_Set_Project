@@ -1,0 +1,91 @@
+.analytics {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.insight-grid,
+.chart-grid {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 155px), 1fr));
+}
+.insight-grid > div {
+  background: white;
+  padding: 1rem;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  box-shadow: 0 3px 8px #11384506;
+}
+.insight-grid dt {
+  font-size: 0.85rem;
+  font-weight: 650;
+  color: #40535a;
+}
+.insight-grid dd {
+  font-size: 1.65rem;
+  font-weight: 800;
+  color: #116b5c;
+  font-variant-numeric: tabular-nums;
+}
+.chart-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 265px), 1fr));
+}
+.chart-grid figure {
+  min-width: 0;
+}
+.chart-grid figcaption {
+  font-weight: 800;
+  margin-bottom: 1rem;
+}
+.chart-grid label {
+  display: block;
+  font-size: 0.85rem;
+  margin-top: 0.6rem;
+}
+.chart-grid progress {
+  display: block;
+  accent-color: #116b5c;
+  width: 100%;
+  height: 14px;
+}
+.analytics .admin-table td {
+  min-width: 8rem;
+}
+.analytics .admin-table th button {
+  text-align: left;
+  min-height: 42px;
+}
+.analytics .admin-table td,
+.analytics .admin-table th {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.analytics .admin-table td {
+  overflow-wrap: anywhere;
+}
+.analytics nav a {
+  background: #e4f1eb;
+  color: #115643;
+  border-radius: 10px;
+  padding: 0.5rem 0.8rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.analytics button:disabled {
+  cursor: not-allowed;
+}
+.analytics .row {
+  flex-wrap: wrap;
+}
+.analytics .simulation {
+  padding: 1rem;
+  border-radius: 12px;
+  background: #fff2ce;
+  color: #694407;
+  font-weight: 700;
+}
+@media (max-width: 1030px) {
+  .analytics .admin-table td {
+    min-width: 0;
+    grid-template-columns: 42% minmax(0, 1fr);
+  }
+}

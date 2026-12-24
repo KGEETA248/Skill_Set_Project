@@ -1,0 +1,7 @@
+# Reporting data and performance
+
+Read-only checks matched the non-default Neon Development compute, found 67 readable public tables or views and 150 indexes, and confirmed audit INSERT permission. The reporting application writes audit evidence only. No migration, reporting table, external cache, materialized view, index or historical payment update was required.
+
+Shared PostgreSQL CTEs project the current allocation, paid enrollment, authorized content, learning, assignment, assessment, book and communication facts. Separate pre-aggregation prevents certificates and retakes from multiplying seats. Latest applicable rows follow the existing assignment_work version and exam_attempts attempt-number indexes. Existing enrollment keys, student_batch_changes primary key, progress keys and the current-file indexes support drill-downs.
+
+PostgreSQL PREPARE covered 71 summary and report variants. A non-executing EXPLAIN reviewed enrollment pagination. No measured production latency or load claim. Date filtering, summaries, facet enumeration and search may scan the authorized relation, even though the client receives a bounded page. JSON projection, repeated course aggregates and substring search should be profiled on representative approved data before choosing indexes. Facets are limited to 2,000 distinct key/value combinations. Current Development cardinality is insufficient for scale conclusions.

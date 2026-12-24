@@ -32,7 +32,9 @@ routes.get("/health/ready", async (req, res, next) => {
   res.json({ data: { status: "ready", database: "connected" } });
 });
 
+import { analytics } from "../modules/analytics/routes.js";
 const protectedRoutes = Router();
+protectedRoutes.use("/me/analytics", authenticate, changed, analytics);
 routes.get("/public/verify-certificate", limit(40), verify);
 protectedRoutes.use("/me/awards", authenticate, changed, awards);
 routes.use("/public", catalogue);
