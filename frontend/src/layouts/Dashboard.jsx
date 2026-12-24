@@ -5,12 +5,10 @@ import { Logout } from "../features/auth/Auth";
 import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 const planned = {
-  ADMIN:
-    "Enrollments|Examinations|Reports|Certificates|Announcements|Support|Settings",
-  FACULTY:
-    "My Students|Examinations|Student Performance|Student Doubts|Chat|Notifications",
+  ADMIN: "Enrollments|Reports|Certificates|Announcements|Support|Settings",
+  FACULTY: "My Students|Student Performance|Student Doubts|Chat|Notifications",
   STUDENT:
-    "Quizzes and Examinations|My Progress|Certificates|Faculty Chat|Bookmarks|Notifications|Help and Support",
+    "My Progress|Certificates|Faculty Chat|Bookmarks|Notifications|Help and Support",
 };
 export default function Dashboard() {
   const { user } = useSession();
@@ -80,6 +78,9 @@ export default function Dashboard() {
           </NavLink>
           <NavLink to={"/" + user.role.toLowerCase() + "/assignments"}>
             Assignments
+          </NavLink>
+          <NavLink to={"/" + user.role.toLowerCase() + "/assessments"}>
+            Quizzes and Examinations
           </NavLink>
           <Logout />
           <details>

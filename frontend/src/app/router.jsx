@@ -1,3 +1,4 @@
+import { Exams } from "../features/exams/Exams";
 import { Assignments } from "../features/assignments/Assignments";
 import { Library } from "../features/library/Library";
 import { Studio } from "../features/learning/Studio";
@@ -37,6 +38,10 @@ export const router = createBrowserRouter([
           {
             element: <Dashboard />,
             children: [
+              ...["", "/:id"].map((suffix) => ({
+                path: role.toLowerCase() + "/assessments" + suffix,
+                element: <Exams key={suffix} />,
+              })),
               { path: role.toLowerCase() + "/dashboard", element: <Welcome /> },
               { path: role.toLowerCase() + "/profile", element: <MyProfile /> },
               ...[
