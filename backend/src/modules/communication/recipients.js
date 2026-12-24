@@ -7,6 +7,11 @@ export function recipients({ category: k, event }) {
     link = "'/profile'",
     level = "'NORMAL'";
   switch (k) {
+    case "CERTIFICATE":
+      from = "JOIN checkout_orders o ON o.id=j.entity AND o.user_id=u.id";
+      where = "u.role='STUDENT'";
+      link = "'/certificates'";
+      break;
     case "ACCOUNT":
       if (event === "Faculty account created") {
         where =

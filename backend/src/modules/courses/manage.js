@@ -107,6 +107,9 @@ async function revision(db, table, course_id, fields) {
     await save(db, table, {
       course_id,
       version: (previous?.version || 0) + 1,
+      ...(table === "completion_criteria" && previous
+        ? { requirements: previous.requirements }
+        : {}),
       ...fields,
     });
 }

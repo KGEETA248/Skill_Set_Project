@@ -3,6 +3,11 @@ import pg from "pg";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 const tables = [
+  "course_awards",
+  "award_templates",
+  "certificates",
+  "certificate_events",
+  "completion_queue",
   "comm_files",
   "threads",
   "posts",
@@ -107,6 +112,17 @@ try {
   const before = await existing();
   console.log("Existing application table names", before);
   if (before.length && !before.includes("auth_migrations")) throw Error();
+  if (process.env.CERT_ONLY === "yes") {
+    const { rows } = await client.query(
+      "SELECT name FROM auth_migrations ORDER BY name",
+    );
+    if (
+      before.length !== 60 ||
+      rows.length !== 10 ||
+      rows.at(-1).name !== "1805000000000_notifications"
+    )
+      throw Error();
+  }
   if (process.env.COMM_ONLY === "yes") {
     const { rows } = await client.query(
       "SELECT name FROM auth_migrations ORDER BY name",

@@ -2,6 +2,12 @@
 
 Skill Set is an online tutorial and learning management platform for Admin, Faculty and Student users. Phase 01 adds the public website and sample lessons to the Phase 00 health API. The [architecture](architecture.md) describes future scope. Phase 02 adds authentication, administrator provisioning, profiles and three protected dashboard shells. Phase 03 adds Admin academic management, scoped Faculty views and a database-backed public catalogue. Phase 04 adds [Test Mode payments, enrollment and Admin batch allocation](docs/phase-reports/phase-04-report.md). Phase 05 adds private recorded lectures and study materials.
 
+## Phase 11 · Course completion and certificates
+
+Use `npm.cmd run dev` from the root. The Development migration is applied. Admin and Faculty use Course completion. Students use My Courses and My Certificates. Only Development test certificates are supported. Local verification is available at http://localhost:5173/verify-certificate.
+
+See the [Phase 11 report](docs/phase-reports/phase-11-report.md), [certificate operations](docs/certificates/phase-11.md) and [manual cases](docs/testing/phase-11.md). Manual acceptance remains pending.
+
 ## Phases 09 and 10 · Communication and support
 
 Run `npm.cmd run dev` in PowerShell from the project root. Sign in at http://localhost:5173/login. Both additive migrations are applied on Development. Use the role dashboard for doubts, messages, announcements, notifications and support. Admin has aggregate reports without a private chat reader.

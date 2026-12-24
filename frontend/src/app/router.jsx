@@ -30,7 +30,19 @@ import { Catalogue, Course, Sample } from "../features/courses/Courses";
 import { Faculty, Profile } from "../features/faculty/Faculty";
 import { Contact, FAQ, Notice } from "../features/public/Support";
 import { Missing } from "../components/ui";
+const Awards = lazy(() => import("../features/completion/Awards"));
+const Verify = lazy(() =>
+  import("../features/completion/Awards").then((m) => ({ default: m.Verify })),
+);
 export const router = createBrowserRouter([
+  {
+    path: "/verify-certificate",
+    element: (
+      <Suspense fallback="Loading…">
+        <Verify />
+      </Suspense>
+    ),
+  },
   { path: "/foundation", element: <App /> },
   {
     element: <SessionProvider />,
@@ -72,6 +84,14 @@ export const router = createBrowserRouter([
                   </Suspense>
                 ),
               })),
+              {
+                path: role.toLowerCase() + "/certificates",
+                element: (
+                  <Suspense fallback="Loading…">
+                    <Awards />
+                  </Suspense>
+                ),
+              },
               { path: role.toLowerCase() + "/dashboard", element: <Welcome /> },
               { path: role.toLowerCase() + "/profile", element: <MyProfile /> },
               ...[

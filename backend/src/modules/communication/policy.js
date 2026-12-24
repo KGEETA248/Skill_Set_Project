@@ -30,6 +30,7 @@ export const channels = [
   "CHAT",
   "ANNOUNCEMENT",
   "SUPPORT",
+  "CERTIFICATE",
   "SYSTEM",
 ];
 export const configurable = ["ENROLLMENT", "BATCH", ...channels.slice(4, -1)];

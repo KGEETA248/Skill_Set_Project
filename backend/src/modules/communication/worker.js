@@ -5,6 +5,7 @@ import { logger } from "../../common/logger.js";
 import { sendNotice } from "../../integrations/email/send.js";
 import { one, newsScope } from "./policy.js";
 import { recipients } from "./recipients.js";
+import { processAwards } from "../completion/engine.js";
 const mailEvents = [
   "Enrollment confirmed",
   "Batch allocated",
@@ -106,7 +107,9 @@ async function processJob(db) {
       [
         job.id,
         job.category,
-        mailEvents.includes(job.event) || job.category === "SUPPORT",
+        job.category === "CERTIFICATE" ||
+          mailEvents.includes(job.event) ||
+          job.category === "SUPPORT",
       ],
     );
     await db.query(
@@ -183,6 +186,9 @@ export function startNotices() {
   async function run() {
     try {
       await transaction(schedule);
+      await processAwards().catch(() =>
+        logger.warn("Award worker unavailable"),
+      );
       for (let i = 0; i < 30; i++) if (!(await transaction(processJob))) break;
       await mail();
     } catch {

@@ -1,3 +1,7 @@
+import { lazy, Suspense } from "react";
+const Criteria = lazy(() =>
+  import("../completion/Awards").then((m) => ({ default: m.Criteria })),
+);
 import { StudentSeats } from "./StudentSeats";
 import Publication from "./Publication";
 import { useEffect } from "react";
@@ -358,6 +362,11 @@ function Detail({ db, kind, record: r }) {
           </>
         )}
       </div>
+      {course && (
+        <Suspense fallback="Loading…">
+          <Criteria id={r.id} />
+        </Suspense>
+      )}
       {course && <Publication course={r} db={db} />}
       <section className="card pad stack">
         <p>{r.description}</p>

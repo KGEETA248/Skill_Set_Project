@@ -1,3 +1,7 @@
+import { lazy, Suspense } from "react";
+const Progress = lazy(() =>
+  import("../completion/Awards").then((m) => ({ default: m.Progress })),
+);
 import { Summary } from "../learning/Learn";
 import { useState, useRef } from "react";
 import { Link, useParams, useNavigate } from "react-router-dom";
@@ -276,6 +280,11 @@ export function Ledger({ admin = false, courses = false }) {
                 <p>Batch allocation pending</p>
               )}
             </div>
+          )}
+          {courses && r.valid_until && (
+            <Suspense fallback="Loading…">
+              <Progress id={r.id} />
+            </Suspense>
           )}
           {courses && r.enrollment === "Active" && <Summary order={r.id} />}
           {!courses && (

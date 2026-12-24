@@ -6,9 +6,9 @@ import { Logout } from "../features/auth/Auth";
 import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 const planned = {
-  ADMIN: "Enrollments|Reports|Certificates|Settings",
+  ADMIN: "Enrollments|Reports|Settings",
   FACULTY: "My Students|Student Performance",
-  STUDENT: "My Progress|Certificates|Bookmarks",
+  STUDENT: "Bookmarks",
 };
 export default function Dashboard() {
   const { user } = useSession();
@@ -81,6 +81,9 @@ export default function Dashboard() {
           </NavLink>
           <NavLink to={"/" + user.role.toLowerCase() + "/assessments"}>
             Quizzes and Examinations
+          </NavLink>
+          <NavLink to={"/" + user.role.toLowerCase() + "/certificates"}>
+            {user.role === "STUDENT" ? "My Certificates" : "Course completion"}
           </NavLink>
           <CommunicationLinks />
           <Logout />

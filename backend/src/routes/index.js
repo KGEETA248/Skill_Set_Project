@@ -17,6 +17,7 @@ import {
 } from "../middleware/access.js";
 import { Router } from "express";
 import { pool } from "../config/database.js";
+import { awards, verify } from "../modules/completion/routes.js";
 export const routes = Router();
 routes.get("/health/live", (req, res) =>
   res.json({ data: { status: "live" } }),
@@ -32,6 +33,8 @@ routes.get("/health/ready", async (req, res, next) => {
 });
 
 const protectedRoutes = Router();
+routes.get("/public/verify-certificate", limit(40), verify);
+protectedRoutes.use("/me/awards", authenticate, changed, awards);
 routes.use("/public", catalogue);
 protectedRoutes.use("/me/communication", authenticate, changed, communication);
 protectedRoutes.use(
