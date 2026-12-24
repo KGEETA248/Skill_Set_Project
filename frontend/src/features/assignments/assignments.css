@@ -1,0 +1,84 @@
+.assignment-area {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.assignment-area .panel {
+  padding: 1.2rem;
+  min-width: 0;
+}
+.assignment-area .panel summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+.assignment-area .panel summary + * {
+  margin-top: 0.85rem;
+}
+.assignment-area button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.assignment-area :is(input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+}
+.assignment-area input[type="checkbox"] {
+  width: auto;
+}
+.assignment-area :is(.filters label, .task-stats small) {
+  text-transform: capitalize;
+}
+.task-grid,
+.task-stats {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+}
+.task-stats {
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  gap: 0.6rem;
+}
+.task-stats > div {
+  display: grid;
+  align-content: space-between;
+  border-radius: 0.85rem;
+  background: #e7f3f0;
+  padding: 0.85rem;
+  color: #134e4a;
+}
+.task-stats strong {
+  font-size: 1.5rem;
+}
+.task-note {
+  border-left: 4px solid #19776e;
+  background: #ecf6f3;
+  color: #123937;
+  padding: 1rem;
+  margin-block: 0.5rem;
+  border-radius: 0.5rem;
+}
+.task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+.task-actions input[type="search"] {
+  flex: 1 1 13rem;
+}
+.task-toast {
+  position: sticky;
+  top: 0.5rem;
+  z-index: 4;
+  box-shadow: 0 0.3rem 1rem #12393718;
+}
+@media (max-width: 600px) {
+  .assignment-area .panel {
+    padding: 0.8rem;
+  }
+  .task-actions {
+    gap: 0.65rem;
+  }
+  .task-grid {
+    grid-template-columns: 1fr;
+  }
+}

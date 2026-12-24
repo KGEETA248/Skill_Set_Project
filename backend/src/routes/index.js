@@ -1,3 +1,4 @@
+import { assignments } from "../modules/assignments/routes.js";
 import { library } from "../modules/library/routes.js";
 import { learning } from "../modules/learning/routes.js";
 import { payments } from "../modules/payments/routes.js";
@@ -33,6 +34,7 @@ routes.use("/public", catalogue);
 protectedRoutes.use(
   authenticate,
   changed,
+  assignments,
   library,
   learning,
   payments,

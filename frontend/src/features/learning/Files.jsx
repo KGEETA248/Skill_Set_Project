@@ -48,23 +48,32 @@ export function Preview({ item, path, student = false }) {
     </div>
   );
 }
-export function Upload({ item, path, limit, refresh, slot = "file" }) {
+export function Upload({
+  item,
+  path,
+  limit,
+  refresh,
+  slot = "file",
+  assignment,
+}) {
   const [file, pick] = useState(null),
     [percent, progress] = useState(null),
     [message, say] = useState("");
   const request = useRef();
   const video = item.kind === "lecture";
   const extensions =
-    slot === "pdf"
+    assignment?.extensions ??
+    (slot === "pdf"
       ? ".pdf"
       : slot === "cover"
         ? ".jpg,.jpeg,.png"
         : video
           ? ".mp4"
-          : ".pdf,.txt,.png,.jpg,.jpeg,.docx,.pptx";
+          : ".pdf,.txt,.png,.jpg,.jpeg,.docx,.pptx");
   function select(f) {
     if (percent !== null) return;
     pick(null);
+    assignment?.pending(Boolean(f));
     say("");
     if (!f) return;
     if (
@@ -101,7 +110,11 @@ export function Upload({ item, path, limit, refresh, slot = "file" }) {
           "/" +
           slot +
           "?" +
-          new URLSearchParams({ name: file.name, revision: item.revision }),
+          new URLSearchParams({
+            name: file.name,
+            revision: item.revision,
+            ...assignment?.params,
+          }),
       );
       xhr.setRequestHeader("X-CSRF-Token", data.csrf);
       xhr.setRequestHeader("Content-Type", "application/octet-stream");
@@ -116,7 +129,12 @@ export function Upload({ item, path, limit, refresh, slot = "file" }) {
         progress(null);
         if (xhr.status === 200) {
           pick(null);
-          refresh("Upload verified. Preview the draft before publishing.");
+          if (assignment) assignment.pending(false);
+          refresh(
+            assignment
+              ? "Scanned and attached to the draft."
+              : "Upload verified. Preview the draft before publishing.",
+          );
         } else
           say(
             xhr.response?.error?.message || "Upload failed. Retry or refresh.",
@@ -178,6 +196,17 @@ export function Upload({ item, path, limit, refresh, slot = "file" }) {
             </button>
           )}
         </>
+      )}
+      {assignment && percent === null && (file || message) && (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.currentTarget.form.reset();
+            select(null);
+          }}
+        >
+          Clear selection
+        </button>
       )}
       <p role="status">{message}</p>
     </form>

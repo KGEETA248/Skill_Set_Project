@@ -3,6 +3,7 @@ const minutes = z.coerce.number().int().min(1).max(10080);
 const port = z.coerce.number().int().min(1).max(65535);
 const schema = z.object({
   LEARNING_VIDEO_MB: z.coerce.number().int().min(1).max(2048).default(500),
+  ASSIGNMENT_FILE_LIMIT: z.coerce.number().int().min(1).max(25).default(5),
   LEARNING_DOCUMENT_MB: z.coerce.number().int().min(1).max(100).default(20),
   LEARNING_WATCH_PERCENT: z.coerce.number().int().min(1).max(100).default(90),
   PAYMENT_PROVIDER: z.string().optional(),

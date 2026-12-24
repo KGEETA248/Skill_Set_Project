@@ -6,11 +6,11 @@ import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 const planned = {
   ADMIN:
-    "Enrollments|Assignments|Examinations|Reports|Certificates|Announcements|Support|Settings",
+    "Enrollments|Examinations|Reports|Certificates|Announcements|Support|Settings",
   FACULTY:
-    "My Students|Assignments|Submissions|Examinations|Student Performance|Student Doubts|Chat|Notifications",
+    "My Students|Examinations|Student Performance|Student Doubts|Chat|Notifications",
   STUDENT:
-    "Assignments|My Submissions|Quizzes and Examinations|My Progress|Certificates|Faculty Chat|Bookmarks|Notifications|Help and Support",
+    "Quizzes and Examinations|My Progress|Certificates|Faculty Chat|Bookmarks|Notifications|Help and Support",
 };
 export default function Dashboard() {
   const { user } = useSession();
@@ -77,6 +77,9 @@ export default function Dashboard() {
           )}
           <NavLink to={"/" + user.role.toLowerCase() + "/library"}>
             Digital Library
+          </NavLink>
+          <NavLink to={"/" + user.role.toLowerCase() + "/assignments"}>
+            Assignments
           </NavLink>
           <Logout />
           <details>
