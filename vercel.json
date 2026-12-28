@@ -4,11 +4,12 @@
   "buildCommand": "npm run build",
   "outputDirectory": "frontend/dist",
   "functions": {
-    "api/v1/*.js": {
+    "api/skill-set.js": {
       "includeFiles": "backend/scripts/runtime-permissions.sql"
     }
   },
   "routes": [
+    { "src": "(/api/v1/.*)", "dest": "/api/skill-set?__skill_set_path=$1" },
     { "handle": "filesystem" },
     { "src": "/api(?:/.*)?", "status": 404 },
     { "src": "/.*", "dest": "/index.html" }
