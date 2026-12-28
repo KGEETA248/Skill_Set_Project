@@ -31,3 +31,5 @@ private/
 Thumbs.db
 .private-learning/
 backend/uploads/
+
+.vercel/

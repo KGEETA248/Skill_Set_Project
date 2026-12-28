@@ -112,3 +112,7 @@ Use [the manual worksheet and implementation report](docs/phase-reports/phase-01
 - /enquiry and /contact validate sample entries only. They send nothing. /login and /register now use the authentication API. Checkout uses Razorpay Test Mode. Prices and approved profiles come from the database. Testimonials are illustrative. Policy pages are drafts.
 - /foundation retains the Phase 00 checker. Public content remains available independently of account services. A deployed host must handle client routes with an index.html fallback after API and static asset routing.
 - Standalone examples and FAQs live in frontend/src/features/public/data.js. The app uses locally packaged Manrope and Lucide icons. Media provenance is documented in the report.
+
+## Phase 14 staging
+
+See [Vercel preparation](docs/deployment/vercel-deployment-guide.md) before deploying.

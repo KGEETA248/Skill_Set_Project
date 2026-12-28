@@ -68,7 +68,7 @@ if (!parsed.success) {
   process.exit(1);
 }
 export const env = parsed.data;
-export const production = env.NODE_ENV === "production";
+export const production = env.NODE_ENV === "production" || process.env.VERCEL_ENV === "preview";
 if (
   (production &&
     (!env.SESSION_SECRET ||

@@ -1,0 +1,16 @@
+{
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "frontend/dist",
+  "functions": {
+    "api/v1/*.js": {
+      "includeFiles": "backend/scripts/runtime-permissions.sql"
+    }
+  },
+  "routes": [
+    { "handle": "filesystem" },
+    { "src": "/api(?:/.*)?", "status": 404 },
+    { "src": "/.*", "dest": "/index.html" }
+  ]
+}

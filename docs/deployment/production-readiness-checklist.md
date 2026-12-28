@@ -23,3 +23,5 @@
 |Requirements and acceptance|BLOCKED|Obtain approved FRD, PRD, RTM, complete manual evidence and resolve release risks|
 
 No providers selected, Production database opened or hosting provisioned. Keep deployment gated on a separate decision.
+
+Phase 14 staging remains blocked on approved protection, isolated Neon, private storage, and a worker. See [Phase 14 report](../phase-reports/phase-14-report.md).

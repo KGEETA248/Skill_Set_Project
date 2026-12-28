@@ -1,0 +1,3 @@
+# Rollback
+
+Local Phase 13 checkpoint is c4d77f7. After a protected deployment, record its verified revision and URL. Use Vercel deployment promotion or rollback only within the approved protection scope. Recheck access before and after alias changes. Restore environment variables through the private project interface. Stop jobs for the affected staging release before data recovery. Inspect migration history independently and prefer a reviewed forward repair. Restore Neon to an isolated branch for verification before any cutover. Recover private objects and metadata together, including quarantine state and scan evidence. Keep previous deployments, credentials and snapshots available to authorized operators. No deployment exists to roll back.

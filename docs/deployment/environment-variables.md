@@ -1,0 +1,7 @@
+# Deployment environment
+
+Keep local backend/.env.runtime and migration credentials in their existing private environments. Use a separate approved staging pooled DATABASE_URL for skill_set_runtime and a fresh SESSION_SECRET. Keep MIGRATION_DATABASE_URL and DATABASE_URL_UNPOOLED out of functions. NODE_ENV requires an explicit staging compatibility review. Set APP_ORIGIN to the approved HTTPS frontend origin and retain SESSION_COOKIE_NAME, SESSION_MINUTES, VERIFY_MINUTES and RESET_MINUTES. Audit generated links and QR codes against APP_ORIGIN. Test certificates retain their watermark.
+
+Leave VITE_API_BASE_URL unset for same-origin /api/v1. PORT applies to the local listener. LOG_LEVEL controls sanitized application logs. SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER and SMTP_PASSWORD belong to the backend. Verify Gmail delivery with approved recipients. Set PAYMENT_PROVIDER to razorpay and PAYMENT_MODE to test. Enter RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET and RAZORPAY_WEBHOOK_SECRET privately. Keep RESERVATION_MINUTES absent. Existing limits and offsets use LEARNING_VIDEO_MB, LEARNING_DOCUMENT_MB, LEARNING_WATCH_PERCENT, ASSIGNMENT_FILE_LIMIT, ASSIGNMENT_REMINDER_MINUTES, RESUBMISSION_REMINDER_MINUTES, EXAM_REMINDER_MINUTES and ACCESS_REMINDER_MINUTES.
+
+Storage and worker variables are pending the approved architecture. Credential entry is private and project-scoped. No staging credentials configured.

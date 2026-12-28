@@ -1,0 +1,17 @@
+.git
+.vercel
+**/.vercel
+**/.env
+**/.env.*
+**/node_modules
+**/dist
+**/build
+**/tmp
+**/uploads
+**/private
+**/.private-learning
+**/*.pem
+**/*.key
+**/*.pfx
+**/*.p12
+**/*.log*
