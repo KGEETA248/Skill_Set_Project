@@ -1,5 +1,13 @@
 # Skill Set
 
+## Phase 13.1 · database access
+
+Follow the [restricted runtime setup](docs/database/runtime-permissions.md) before starting the API. Use backend/.env.runtime for application settings. The legacy backend/.env is no longer loaded. Use the separate migration process only for authorized work. These instructions supersede older environment examples.
+
+## Phase 13 · Development stabilization
+
+Read the [review report](docs/phase-reports/phase-13-report.md), [manual workbook](docs/testing/phase-13.md) and [release gates](docs/deployment/production-readiness-checklist.md). From the repository root run `npm.cmd run dev` and visit http://localhost:5173/login. Development migration 12 is already applied. Admin → Payments contains course coupons, reconciliation and review history. Use Razorpay Test Mode only. [Webhook setup](docs/security/security-audit.md) requires private user configuration. Leave RESERVATION_MINUTES unset. Approved reminder defaults are active for future triggers. No deployment approval.
+
 Skill Set is an online tutorial and learning management platform for Admin, Faculty and Student users. Phase 01 adds the public website and sample lessons to the Phase 00 health API. The [architecture](architecture.md) describes future scope. Phase 02 adds authentication, administrator provisioning, profiles and three protected dashboard shells. Phase 03 adds Admin academic management, scoped Faculty views and a database-backed public catalogue. Phase 04 adds [Test Mode payments, enrollment and Admin batch allocation](docs/phase-reports/phase-04-report.md). Phase 05 adds private recorded lectures and study materials.
 
 ## Phase 12 · Dashboards, analytics and reports
@@ -62,7 +70,7 @@ Sign in to /admin/dashboard. Create an active category and draft course, select 
 
 ## Phase 02 development
 
-Read the [setup and 41 manual checks](docs/testing/phase-02.md) before starting. Authentication requires a private SESSION_SECRET. Configure Gmail SMTP with an app password in backend/.env before registration. See section 2 of the manual guide for verification and reset checks. The development-only migration is already applied. Do not rerun it on startup. Create the first administrator only through the protected bootstrap procedure.
+Read the [setup and 41 manual checks](docs/testing/phase-02.md) before starting. Authentication requires a private SESSION_SECRET. Configure Gmail SMTP with an app password in backend/.env.runtime before registration. See section 2 of the manual guide for verification and reset checks. The development-only migration is already applied. Do not rerun it on startup. Create the first administrator only through the protected bootstrap procedure.
 
 See the [Phase 02 report](docs/phase-reports/phase-02-report.md), [database design](docs/database/phase-02.md) and [API reference](docs/api/phase-02.md). Authentication and email verification were reported tested by the user. Recheck them during Phase 03 review.
 
@@ -73,7 +81,7 @@ Use Git, Node 24 LTS (.nvmrc) or the installed Node 26, npm 11 and optionally VS
 ```powershell
 npm.cmd ci
 if (!(Test-Path frontend/.env)) { Copy-Item frontend/.env.example frontend/.env }
-if (!(Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+if (!(Test-Path backend/.env.runtime)) { Copy-Item backend/.env.example backend/.env.runtime }
 # Configure SESSION_SECRET using the linked guide before starting.
 npm.cmd run dev
 ```
@@ -85,8 +93,8 @@ Open http://localhost:5173 for the public site. For the original diagnostics pag
 Two npm workspaces share a lockfile. React Router renders the JavaScript SPA. Vite with Tailwind CSS proxies /api/v1 to Express at http://localhost:5000. The modular monolith uses a single server-side pg pool. Production needs its own same-origin reverse proxy.
 
 - frontend/.env contains public VITE_APP_NAME and VITE_API_BASE_URL only. Keep the relative path /api/v1 for local development.
-- backend/.env uses Node's environment loader. NODE_ENV defaults to development, PORT to 5000, APP_ORIGIN to http://localhost:5173 and LOG_LEVEL to info. If changing PORT update the proxy target in frontend/vite.config.js. APP_ORIGIN is validated and reserved for future origin checks. Use a protected SESSION_SECRET for persistent sessions.
-- In an authorized development Neon project, choose the development branch, database and application role in Connect. Enable pooling and privately put the pooled URL (hostname containing -pooler) in backend/.env as DATABASE_URL. Use the direct URL with pooling off and separate migration privileges only as DATABASE_URL_UNPOOLED for future migration tooling. Keep the direct setting private for controlled migrations. Never share or commit credentials.
+- backend/.env.runtime uses Node's environment loader. NODE_ENV defaults to development, PORT to 5000, APP_ORIGIN to http://localhost:5173 and LOG_LEVEL to info. If changing PORT update the proxy target in frontend/vite.config.js. APP_ORIGIN is validated and reserved for future origin checks. Use a protected SESSION_SECRET for persistent sessions.
+- Use the Development pooled skill_set_runtime login as DATABASE_URL in backend/.env.runtime. Only migration operators use the direct MIGRATION_DATABASE_URL. Never share or commit credentials.
 - The pool uses explicit connection fields and verified TLS. URL query options do not override TLS settings. See [pg SSL configuration](https://node-postgres.com/features/ssl) and [Neon pooling](https://neon.com/docs/connect/connection-pooling).
 
 | GET endpoint | Expected behavior |

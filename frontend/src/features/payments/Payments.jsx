@@ -62,7 +62,10 @@ function Purchase({ slug }) {
       queryKey: ["private", user.id, "/student/payments"],
     });
     navigate("/student/courses", {
-      state: { message: "Test payment verified. Enrollment is active." },
+      state: {
+        message:
+          "Test payment verified. Check enrollment in My Courses or Payment History.",
+      },
     });
   }
   async function pay() {
@@ -214,9 +217,16 @@ function Purchase({ slug }) {
   );
 }
 
+const Coupons = lazy(() =>
+  import("./Controls").then((m) => ({ default: m.Coupons })),
+);
+const History = lazy(() =>
+  import("./Controls").then((m) => ({ default: m.History })),
+);
 export function Ledger({ admin = false, courses = false }) {
   const { user } = useSession();
-  const path = admin ? "/admin/payments" : "/student/payments";
+  const [page, setPage] = useState(1);
+  const path = admin ? "/admin/payments?page=" + page : "/student/payments";
   const q = useQuery({
     queryKey: ["private", user.id, path],
     queryFn: () => account(path),
@@ -229,14 +239,20 @@ export function Ledger({ admin = false, courses = false }) {
     set(true);
     say("");
     try {
-      const result = await account("/student/payments/reconcile", { id });
+      const result = await account(
+        admin ? "/admin/payments/reconcile" : "/student/payments/reconcile",
+        { id },
+      );
       await q.refetch();
       say(
         result.paid
           ? "Verified payment record refreshed."
-          : "No capture found. Resume checkout from the course page.",
+          : admin
+            ? "No capture found. Review the order history."
+            : "No capture found. Resume checkout from the course page.",
       );
     } catch (e) {
+      if (admin) await q.refetch();
       say(e.message);
     } finally {
       set(false);
@@ -256,6 +272,35 @@ export function Ledger({ admin = false, courses = false }) {
       <p role="status">
         {q.error?.message || (q.isPending ? "Loading…" : message)}
       </p>
+      {admin && (
+        <>
+          <Suspense fallback={<p>Loading coupons…</p>}>
+            <Coupons />
+          </Suspense>
+          <h2>Payment reconciliation</h2>
+          <p>
+            Failed attempts and reviews are recorded from Phase 13 onward.
+            Earlier history is unavailable.
+          </p>
+          <div className="row">
+            <button
+              className="textlink"
+              disabled={page === 1 || busy}
+              onClick={() => setPage(page - 1)}
+            >
+              Previous
+            </button>
+            Page {page}
+            <button
+              className="textlink"
+              disabled={rows?.length !== 25 || busy}
+              onClick={() => setPage(page + 1)}
+            >
+              Next
+            </button>
+          </div>
+        </>
+      )}
       {!rows?.length && !q.isPending && !q.error && <p>No records yet.</p>}
       {rows?.map((r) => (
         <article className="panel stack break-words" key={r.id}>
@@ -301,6 +346,33 @@ export function Ledger({ admin = false, courses = false }) {
                   : "Reserved " + date(r.created_at)}{" "}
                 · {r.payment_id || r.provider_id || r.id}
               </p>
+              <p>
+                {r.reservation} · {r.mode}
+                {r.expires_at &&
+                  !r.payment_id &&
+                  " · Due " + date(r.expires_at)}
+              </p>
+              {admin && (
+                <>
+                  <p>
+                    Recorded failures since Phase 13 · {r.failed}{" "}
+                    {r.latest && " · " + r.latest}
+                  </p>
+                  <button
+                    className="textlink"
+                    disabled={busy}
+                    onClick={() => refresh(r.id)}
+                  >
+                    Reconcile with Razorpay
+                  </button>
+                  <Suspense fallback={<p>Loading…</p>}>
+                    <History
+                      label="review history"
+                      path={"reviews/" + r.id + "?"}
+                    />
+                  </Suspense>
+                </>
+              )}
               {r.coupon && <p>Coupon · {r.coupon}</p>}
               {!admin && (
                 <div className="row">

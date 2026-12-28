@@ -343,7 +343,7 @@ function Grid({ data, page, go, sort, dir, change }) {
 
 const notes = {
   Payments:
-    "Captured amounts use confirmation time. Unverified orders use creation time. Refunds are cumulative on matching captures. Failed attempts and reconciliation outcomes are not recorded separately.",
+    "Captured amounts use confirmation time. Unverified orders use creation time. Refunds are cumulative on matching captures. Failed attempts and reconciliation history begin in Phase 13. Earlier data is unavailable.",
   Enrollments:
     "Current state of the selected confirmation cohort. Unique Students may hold multiple enrollments. No separate revocation history.",
   Assignments:
@@ -357,7 +357,7 @@ const notes = {
   Completion:
     "Current earned state for the selected enrollment cohort. See Course completion for live eligibility and outstanding requirements.",
   Content:
-    "Current file viewers are distinct enrollments. Material access events are unavailable.",
+    "Current file viewers are distinct enrollments. Material access events begin in Phase 13. Earlier data is unavailable.",
   Messages: "Daily totals only. Trend rows represent observed days.",
   Support:
     "Elapsed minutes exclude missing timestamps. Internal notes are excluded.",
@@ -569,7 +569,7 @@ export default function Reports({ dashboard = false }) {
       {q.data.reminders && (
         <small>
           Reminder timing ·{" "}
-          {["Assignments", "Assessments", "Access"]
+          {["Assignments", "Assessments", "Access", "Resubmissions"]
             .map(
               (x, i) => x + (q.data.reminders[i] ? " configured" : " pending"),
             )

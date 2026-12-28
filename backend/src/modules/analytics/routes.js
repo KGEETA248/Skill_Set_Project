@@ -174,7 +174,8 @@ analytics.get("/", async (req, res) => {
               env.ASSIGNMENT_REMINDER_MINUTES,
               env.EXAM_REMINDER_MINUTES,
               env.ACCESS_REMINDER_MINUTES,
-            ].map(Boolean)
+              env.RESUBMISSION_REMINDER_MINUTES,
+            ].map((x) => x.length > 0)
           : undefined,
     },
   });

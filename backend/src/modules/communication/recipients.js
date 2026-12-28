@@ -29,6 +29,9 @@ export function recipients({ category: k, event }) {
           ? "true"
           : "(j.version IS NULL OR j.version=(SELECT max(revision) FROM student_batch_changes WHERE order_id=o.id))";
       if (k !== "PAYMENT") where += " AND e.valid_until>now()";
+      if (event === "Course access expiry reminder")
+        where +=
+          " AND extract(epoch FROM e.valid_until)::text=split_part(j.dedupe,'/',-2)";
       link = k === "PAYMENT" ? "'/payments'" : "'/courses'";
       break;
     case "LEARNING":
@@ -106,7 +109,7 @@ export function recipients({ category: k, event }) {
             from +=
               "JOIN assignment_work w ON w.assignment_id=a.id AND w.order_id=e.order_id AND w.id=j.detail ";
             if (event !== "Evaluation released")
-              where += ` AND EXISTS(SELECT 1 FROM assignment_requests WHERE work_id=w.id AND due_at>now()) AND NOT EXISTS(SELECT 1 FROM assignment_work x WHERE x.assignment_id=a.id AND x.order_id=e.order_id AND x.version>w.version AND x.submitted_at IS NOT NULL)`;
+              where += ` AND EXISTS(SELECT 1 FROM assignment_requests WHERE work_id=w.id AND due_at>now() AND (j.event='Resubmission requested' OR extract(epoch FROM due_at)::text=split_part(j.dedupe,'/',-2))) AND NOT EXISTS(SELECT 1 FROM assignment_work x WHERE x.assignment_id=a.id AND x.order_id=e.order_id AND x.version>w.version AND x.submitted_at IS NOT NULL)`;
           }
         }
       }

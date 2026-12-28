@@ -4,17 +4,13 @@ import { pool } from "../../config/database.js";
 import { env } from "../../config/env.js";
 import { transaction, fail, audit } from "../../common/auth.js";
 import { role, lockActor, limit } from "../../middleware/access.js";
-import {
-  gateway,
-  remote,
-  check,
-  signed,
-  bind,
-  recover,
-  settle,
-} from "./gateway.js";
+import { gateway, remote, check, signed, bind, settle } from "./gateway.js";
 
+import { reconcile, failed } from "./review.js";
+import { state, mode, logReview, noteFailure } from "./history.js";
+import { controls } from "./controls.js";
 export const payments = Router();
+payments.use("/admin/payments", role("ADMIN"), controls);
 const student = role("STUDENT"),
   throttle = limit(50);
 function input(schema, value) {
@@ -67,8 +63,8 @@ async function reserve(req, create) {
       coupon &&
       (await one(
         db,
-        "SELECT paise FROM course_coupons WHERE course_id=$1 AND code=$2 AND active AND expires_at>now() FOR SHARE",
-        [c.id, coupon],
+        "SELECT paise FROM course_coupons WHERE course_id=$1 AND code=$2 AND active AND expires_at>now() AND (starts_at IS NULL OR starts_at<=now()) AND (usage_limit IS NULL OR usage_limit>(SELECT count(*) FROM checkout_orders x WHERE x.course_id=$1 AND x.coupon=$2 AND x.user_id<>$3 AND (x.released_at IS NULL OR EXISTS(SELECT FROM payments WHERE order_id=x.id)))) FOR UPDATE",
+        [c.id, coupon, req.user.id],
       ));
     check(!coupon || offer, "This coupon is invalid or expired.");
     const saving = Number(offer?.paise || 0),
@@ -84,9 +80,9 @@ async function reserve(req, create) {
     const batch = await one(
       db,
       `SELECT b.id,b.name FROM batches b WHERE course_id=$1 AND status IN ('ACTIVE','UPCOMING') AND ends>=current_date
- AND (b.id=$2 OR ($2 IS NULL AND capacity>(SELECT count(*) FROM checkout_orders WHERE batch_id=b.id)))
+ AND (b.id=$2 OR ($2 IS NULL AND capacity>(SELECT count(*) FROM checkout_orders WHERE batch_id=b.id AND released_at IS NULL)))
  ORDER BY starts,id LIMIT 1 FOR UPDATE`,
-      [c.id, prior?.batch_id ?? null],
+      [c.id, prior?.released_at ? null : (prior?.batch_id ?? null)],
     );
     check(batch, "No eligible seats available.");
     if (prior)
@@ -109,11 +105,31 @@ async function reserve(req, create) {
         currency: c.currency,
         batch: batch.name,
       };
-    if (prior) return prior;
+    if (prior && !prior.released_at) {
+      check(
+        !prior.expires_at || new Date(prior.expires_at) > new Date(),
+        "Reservation awaiting provider review. Check Payment History.",
+      );
+      return prior;
+    }
+    if (prior) {
+      const renewed = await one(
+        db,
+        `UPDATE checkout_orders SET released_at=NULL,batch_id=$2,expires_at=date_trunc('milliseconds',now())+make_interval(mins=>$3),review_after=now()+make_interval(mins=>$3) WHERE id=$1 RETURNING *`,
+        [prior.id, batch.id, env.RESERVATION_MINUTES ?? null],
+      );
+      await logReview(
+        { ...prior, previous: "Released" },
+        { source: "Checkout", actor: req.user.id },
+        "Seat reserved again",
+        db,
+      );
+      return renewed;
+    }
     const order = await one(
       db,
-      `INSERT INTO checkout_orders(user_id,course_id,batch_id,title,access_days,currency,fee,discount,coupon,saving,amount)
- VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *`,
+      `INSERT INTO checkout_orders(user_id,course_id,batch_id,title,access_days,currency,fee,discount,coupon,saving,amount,expires_at,review_after)
+ VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,date_trunc('milliseconds',now())+make_interval(mins=>$12),now()+make_interval(mins=>$12)) RETURNING *`,
       [
         req.user.id,
         c.id,
@@ -126,43 +142,37 @@ async function reserve(req, create) {
         coupon,
         saving,
         amount,
+        env.RESERVATION_MINUTES ?? null,
       ],
     );
     return { ...order, fresh: true };
   });
 }
-async function reconcile(o) {
-  await recover(o);
-  const { items } = await remote((s) => s.orders.fetchPayments(o.provider_id));
-  const paid = items.find(
-    (p) => p.captured || ["captured", "refunded"].includes(p.status),
-  );
-  if (paid) {
-    await settle(o, paid.id);
-    return true;
-  }
-  check(
-    items.every((p) => p.status === "failed"),
-    "Payment pending. Check again later.",
-  );
-  return false;
-}
+
 payments.post("/student/checkout/quote", student, async (req, res) =>
   res.json({ data: await reserve(req, false) }),
 );
 payments.post("/student/checkout", student, throttle, async (req, res) => {
   const o = await reserve(req, true);
   if (o.fresh) {
-    const r = await remote((s) =>
-      s.orders.create({
-        receipt: o.id,
-        amount: Number(o.amount),
-        currency: o.currency,
-        partial_payment: false,
-      }),
-    );
-    await bind(o, r);
-  } else if (await reconcile(o)) return res.json({ data: { paid: true } });
+    try {
+      const r = await remote((s) =>
+        s.orders.create({
+          receipt: o.id,
+          amount: Number(o.amount),
+          currency: o.currency,
+          partial_payment: false,
+        }),
+      );
+      await bind(o, r, req);
+    } catch (err) {
+      await noteFailure({ ...o, previous: "Unbound" }, err, {
+        source: "Checkout",
+        actor: req.user.id,
+      });
+      throw err;
+    }
+  } else if (await reconcile(o, req)) return res.json({ data: { paid: true } });
   res.json({
     data: {
       key: env.RAZORPAY_KEY_ID,
@@ -198,7 +208,16 @@ payments.post(
       v.razorpay_signature,
       env.RAZORPAY_KEY_SECRET,
     );
-    await settle(o, v.razorpay_payment_id);
+    try {
+      await settle(o, v.razorpay_payment_id, null, undefined, { req });
+    } catch (err) {
+      await noteFailure(o, err, { source: "Checkout", actor: req.user.id });
+      throw err;
+    }
+    check(
+      await one(pool, "SELECT 1 FROM enrollments WHERE order_id=$1", [o.id]),
+      "Payment captured. Enrollment requires Admin review.",
+    );
     res.json({ data: { paid: true } });
   },
 );
@@ -213,12 +232,14 @@ payments.post(
       [req.user.id, input(z.uuid(), req.body?.id)],
     );
     if (!o) fail(404, "ORDER", "Order unavailable.");
-    res.json({ data: { paid: await reconcile(o) } });
+    res.json({ data: { paid: await reconcile(o, req) } });
   },
 );
 
 export async function webhook(req, res) {
   gateway();
+  if (env.RAZORPAY_WEBHOOK_SECRET === env.RAZORPAY_KEY_SECRET)
+    fail(503, "HOOK_DISABLED", "Dedicated webhook secret required.");
   if (!Buffer.isBuffer(req.body)) fail(400, "BODY", "Expected JSON.");
   signed(
     req.body,
@@ -234,6 +255,7 @@ export async function webhook(req, res) {
   const kind = body?.event;
   if (
     ![
+      "payment.failed",
       "payment.captured",
       "order.paid",
       "refund.created",
@@ -254,17 +276,42 @@ export async function webhook(req, res) {
   const p = await remote((s) => s.payments.fetch(payment));
   const r = await remote((s) => s.orders.fetch(p.order_id));
   if (!z.uuid().safeParse(r.receipt).success) return res.sendStatus(204);
-  const o = await one(pool, "SELECT * FROM checkout_orders WHERE id=$1", [
-    r.receipt,
-  ]);
+  const o = await one(
+    pool,
+    `SELECT o.*,${state} previous FROM checkout_orders o LEFT JOIN payments p ON p.order_id=o.id LEFT JOIN enrollments e ON e.order_id=o.id WHERE o.id=$1`,
+    [r.receipt],
+  );
   if (!o) return res.sendStatus(204);
-  await bind(o, r);
-  await settle(o, payment, {
-    id,
-    kind,
-    refund: refund?.id,
-    amount: refund?.amount,
-  });
+  try {
+    await bind(o, r);
+    if (kind === "payment.failed" && p.status === "failed") {
+      await transaction(async (db) => {
+        await failed(db, o, p);
+        const inserted = await db.query(
+          "INSERT INTO payment_events(event_id,kind,order_id,payment_id,refunded) VALUES($1,$2,$3,$4,0) ON CONFLICT DO NOTHING",
+          [id, kind, o.id, p.id],
+        );
+        if (inserted.rowCount)
+          await logReview(o, { source: "Webhook" }, "Failed attempt", db);
+      });
+      return res.sendStatus(204);
+    }
+    await settle(
+      o,
+      payment,
+      {
+        id,
+        kind,
+        refund: refund?.id,
+        amount: refund?.amount,
+      },
+      undefined,
+      { r, p },
+    );
+  } catch (err) {
+    await noteFailure(o, err, { source: "Webhook" });
+    throw err;
+  }
   res.sendStatus(204);
 }
 
@@ -289,7 +336,7 @@ payments.post("/admin/student-batches", role("ADMIN"), async (req, res) => {
       `SELECT o.user_id,o.batch_id,o.course_id FROM checkout_orders o
  JOIN payments p ON p.order_id=o.id JOIN enrollments e ON e.order_id=o.id JOIN users u ON u.id=o.user_id
  WHERE o.id=$1 AND e.valid_until>now() AND p.refunded=0 AND u.status='ACTIVE'
- AND u.role='STUDENT' AND u.verified_at IS NOT NULL FOR UPDATE OF o,p,e,u`,
+ AND u.role='STUDENT' AND u.verified_at IS NOT NULL FOR UPDATE OF o,p,u`,
       [order],
     );
     if (!seat)
@@ -315,7 +362,7 @@ payments.post("/admin/student-batches", role("ADMIN"), async (req, res) => {
       conflict("Already assigned to this batch.");
     const used = await one(
       db,
-      "SELECT count(*)::int total FROM checkout_orders WHERE batch_id=$1 AND id<>$2",
+      "SELECT count(*)::int total FROM checkout_orders WHERE batch_id=$1 AND released_at IS NULL AND id<>$2",
       [batch, order],
     );
     if (used.total >= target.capacity)
@@ -343,7 +390,9 @@ payments.post("/admin/student-batches", role("ADMIN"), async (req, res) => {
 function history(admin) {
   return async (req, res) => {
     const result = await pool.query(
-      `SELECT o.id,o.title,o.amount,o.currency,o.coupon,o.provider_id,o.created_at,
+      `SELECT o.id,o.title,o.amount,o.currency,o.coupon,o.provider_id,o.created_at,o.expires_at,o.released_at,${state} reservation,${mode} mode,
+ (SELECT count(*) FROM failed_attempts f WHERE f.order_id=o.id) failed,
+ ${admin ? "(SELECT outcome FROM reconciliation_log l WHERE l.order_id=o.id ORDER BY recorded_at DESC LIMIT 1) latest," : ""}
  CASE WHEN b.id IS NOT NULL THEN json_build_object('name',b.name,'starts',b.starts,'ends',b.ends,'status',b.status) END AS batch,
  p.payment_id,p.confirmed_at,p.refunded,e.valid_until,s.student_id,u.full_name,
  CASE WHEN p.refunded=o.amount THEN 'Refunded · review' WHEN p.refunded>0 THEN 'Partial refund · review'
@@ -353,12 +402,34 @@ function history(admin) {
  FROM checkout_orders o JOIN users u ON u.id=o.user_id JOIN student_profiles s ON s.user_id=u.id
  LEFT JOIN payments p ON p.order_id=o.id LEFT JOIN enrollments e ON e.order_id=o.id
  LEFT JOIN batches b ON b.id=o.batch_id AND EXISTS(SELECT 1 FROM student_batch_changes ch WHERE ch.order_id=o.id)
- WHERE ($1::uuid IS NULL OR o.user_id=$1) ORDER BY o.created_at DESC`,
-      [admin ? null : req.user.id],
+ WHERE ($1::uuid IS NULL OR o.user_id=$1) ORDER BY o.created_at DESC,o.id ${admin ? "LIMIT 25 OFFSET $2" : ""}`,
+      admin
+        ? [
+            null,
+            (input(
+              z.coerce.number().int().min(1).max(100000).default(1),
+              req.query.page,
+            ) -
+              1) *
+              25,
+          ]
+        : [req.user.id],
     );
     res.json({ data: result.rows });
   };
 }
+payments.post(
+  "/admin/payments/reconcile",
+  role("ADMIN"),
+  throttle,
+  async (req, res) => {
+    const o = await one(pool, "SELECT id FROM checkout_orders WHERE id=$1", [
+      input(z.uuid(), req.body?.id),
+    ]);
+    if (!o) fail(404, "ORDER", "Order unavailable.");
+    res.json({ data: { paid: await reconcile(o, req) } });
+  },
+);
 payments.get("/admin/payments", role("ADMIN"), history(true));
 payments.get("/student/payments", student, history(false));
 payments.get("/student/payments/:id/:kind", student, async (req, res) => {

@@ -237,13 +237,28 @@ learning.get(studentPath + "/:id", async (req, res) =>
     data: await one(pool, req.user, req.params.id, parse(id, req.params.order)),
   }),
 );
-learning.get(studentPath + "/:id/file", async (req, res) =>
-  deliver(
-    req,
-    res,
-    await one(pool, req.user, req.params.id, parse(id, req.params.order)),
-  ),
-);
+learning.get(studentPath + "/:id/file", async (req, res) => {
+  const order = parse(id, req.params.order);
+  const item = await one(pool, req.user, req.params.id, order);
+  if (item.kind === "material" && req.method === "GET") {
+    const download =
+      req.query.download === "1" || item.mime?.includes("officedocument");
+    res.once("finish", () => {
+      if (
+        res.statusCode === 200 ||
+        (res.statusCode === 206 &&
+          res.getHeader("Content-Range")?.startsWith("bytes 0-"))
+      )
+        void pool
+          .query(
+            "INSERT INTO material_access(order_id,item_id,file_id,downloaded) VALUES($1,$2,$3,$4)",
+            [order, item.id, item.file_id, download],
+          )
+          .catch(() => console.warn("Material access recording unavailable."));
+    });
+  }
+  deliver(req, res, item);
+});
 learning.post(studentPath + "/:id/progress", async (req, res) => {
   const order = parse(id, req.params.order);
   const v = parse(

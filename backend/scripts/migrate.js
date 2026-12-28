@@ -3,6 +3,9 @@ import pg from "pg";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
 const tables = [
+  "reconciliation_log",
+  "failed_attempts",
+  "material_access",
   "course_awards",
   "award_templates",
   "certificates",
@@ -70,21 +73,23 @@ const tables = [
 ];
 let client;
 try {
-  const direct = new URL(process.env.DATABASE_URL_UNPOOLED);
-  const app = new URL(process.env.DATABASE_URL);
+  if (process.env.DATABASE_URL || process.env.DATABASE_URL_UNPOOLED)
+    throw Error();
+  const direct = new URL(process.env.MIGRATION_DATABASE_URL);
   const fingerprint = createHash("sha256")
     .update(direct.hostname)
     .digest("hex");
   if (
     process.env.NODE_ENV !== "development" ||
     fingerprint !== process.env.DEV_ENDPOINT_SHA256 ||
-    app.hostname !== direct.hostname.replace(".", "-pooler.") ||
-    app.pathname !== direct.pathname ||
+    decodeURIComponent(direct.pathname.slice(1)) !==
+      process.env.DEV_DATABASE_NAME ||
+    decodeURIComponent(direct.username) === "skill_set_runtime" ||
     !direct.username ||
     !direct.password ||
     direct.pathname.length < 2 ||
     direct.hostname.includes("-pooler.") ||
-    ![direct, app].every(
+    ![direct].every(
       (url) =>
         ["postgres:", "postgresql:"].includes(url.protocol) &&
         (!url.port || url.port === "5432"),
@@ -112,6 +117,17 @@ try {
   const before = await existing();
   console.log("Existing application table names", before);
   if (before.length && !before.includes("auth_migrations")) throw Error();
+  if (process.env.STABILIZE_ONLY === "yes") {
+    const { rows } = await client.query(
+      "SELECT name FROM auth_migrations ORDER BY name",
+    );
+    if (
+      before.length !== 65 ||
+      rows.length !== 11 ||
+      rows.at(-1).name !== "1806000000000_certificates"
+    )
+      throw Error();
+  }
   if (process.env.CERT_ONLY === "yes") {
     const { rows } = await client.query(
       "SELECT name FROM auth_migrations ORDER BY name",
@@ -265,6 +281,7 @@ try {
     schema: "public",
     migrationsTable: "auth_migrations",
     direction: "up",
+    ...(process.env.STABILIZE_ONLY === "yes" ? { count: 1 } : {}),
     singleTransaction: true,
     checkOrder: true,
     logger: { info() {}, warn() {}, error() {}, debug() {} },

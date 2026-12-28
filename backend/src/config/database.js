@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import pg from "pg";
 import { env } from "./env.js";
 import { logger } from "../common/logger.js";
@@ -9,7 +10,7 @@ function createPool(value) {
     if (
       !["postgres:", "postgresql:"].includes(url.protocol) ||
       !url.hostname.split(".")[0].endsWith("-pooler") ||
-      !url.username ||
+      decodeURIComponent(url.username) !== "skill_set_runtime" ||
       !url.password ||
       url.pathname.length < 2
     )
@@ -31,8 +32,41 @@ function createPool(value) {
     pool.on("error", () => logger.warn("Idle database connection failed"));
     return pool;
   } catch {
-    logger.warn("Invalid pooled DATABASE_URL");
-    return null;
+    throw new Error(
+      "A pooled skill_set_runtime DATABASE_URL is required. Check .env.runtime.",
+    );
   }
 }
 export const pool = createPool(env.DATABASE_URL);
+
+// Check the actual session before serving requests or starting any workers.
+if (pool) {
+  try {
+    const sql = readFileSync(
+      new URL("../../scripts/runtime-permissions.sql", import.meta.url),
+      "utf8",
+    );
+    const { rows } = await pool.query(sql);
+    if (
+      env.NODE_ENV !== "development" &&
+      (
+        await pool.query(
+          "SELECT has_database_privilege(current_database(),'TEMP') AS temp",
+        )
+      ).rows[0].temp
+    )
+      throw new Error();
+    const failed = Object.keys(rows[0] ?? {}).filter(
+      (k) => rows[0][k] !== true,
+    );
+    if (rows.length !== 1 || !Object.keys(rows[0]).length || failed.length) {
+      console.error("Runtime permission checks failed", failed);
+      throw new Error();
+    }
+  } catch {
+    await pool.end();
+    throw new Error(
+      "Runtime connection or permission check failed. Check Development credentials and grants.",
+    );
+  }
+}

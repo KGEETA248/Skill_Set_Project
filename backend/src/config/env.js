@@ -1,10 +1,18 @@
 import { z } from "zod";
 const minutes = z.coerce.number().int().min(1).max(10080);
+const offsets = (defaults) =>
+  z
+    .string()
+    .default(defaults)
+    .transform((v) => (v ? v.split(",") : []))
+    .pipe(z.array(minutes).max(8));
 const port = z.coerce.number().int().min(1).max(65535);
 const schema = z.object({
-  ASSIGNMENT_REMINDER_MINUTES: minutes.optional(),
-  EXAM_REMINDER_MINUTES: minutes.optional(),
-  ACCESS_REMINDER_MINUTES: minutes.optional(),
+  RESERVATION_MINUTES: minutes.optional(),
+  ASSIGNMENT_REMINDER_MINUTES: offsets("1440,60"),
+  RESUBMISSION_REMINDER_MINUTES: offsets("1440"),
+  EXAM_REMINDER_MINUTES: offsets("1440,30"),
+  ACCESS_REMINDER_MINUTES: offsets("10080,1440"),
   LEARNING_VIDEO_MB: z.coerce.number().int().min(1).max(2048).default(500),
   ASSIGNMENT_FILE_LIMIT: z.coerce.number().int().min(1).max(25).default(5),
   LEARNING_DOCUMENT_MB: z.coerce.number().int().min(1).max(100).default(20),
@@ -45,6 +53,12 @@ const schema = z.object({
     .transform((value) => value.replace(/\s/g, ""))
     .default(""),
 });
+if (process.env.MIGRATION_DATABASE_URL || process.env.DATABASE_URL_UNPOOLED) {
+  console.error(
+    "Remove privileged database settings from the runtime environment.",
+  );
+  process.exit(1);
+}
 const parsed = schema.safeParse(process.env);
 if (!parsed.success) {
   console.error(

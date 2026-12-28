@@ -3,6 +3,11 @@ import { app } from "./app.js";
 import { env } from "./config/env.js";
 import { pool } from "./config/database.js";
 import { logger } from "./common/logger.js";
+import { startExpiry } from "./modules/payments/review.js";
+if (!pool)
+  throw new Error(
+    "Configure backend/.env.runtime with the restricted database connection before starting the API.",
+  );
 const server = app.listen(env.PORT, () =>
   logger.info({ port: env.PORT }, "API listening"),
 );
@@ -11,6 +16,7 @@ server.on("error", (err) => {
   process.exitCode = 1;
 });
 server.once("listening", startNotices);
+server.once("listening", startExpiry);
 let stopping = false;
 function shutdown() {
   if (stopping) return;

@@ -1,0 +1,7 @@
+# Phase 13 performance evidence
+
+Vite main chunk measured 483.52 kB (152.22 gzip) with inline Admin controls in the first Phase 13 build and 478.74 kB (151.10 gzip) after lazy loading. Controls chunk 5.22 kB (1.98 gzip). Phase 12 recorded 477.37 kB main. PDF worker remains about 1,272 kB and separate. No browser speed measurements.
+
+Admin ledger now reads 25 orders per page with deterministic tie-breaker. Coupon results, review and redemption history use 20. Search is submitted explicitly. Reports retain 20-row pages and 1,000-row export limit. Study-material events count completed successful HTTP responses (full or first byte range), including repeat opens. They cannot establish unique reads, time spent or actual file retention. Event recording is best effort. Earlier history is unavailable.
+
+PostgreSQL pooled access retained. Added due-time, coupon, review, failed attempt and material indexes. EXPLAIN on enrollment produced a 130-line plan with top estimate 58276.69–58276.70. Cost units are not latency. No EXPLAIN ANALYZE or load test. Review with representative data before tuning. Worker uses durable due rows and a retry lease. Provider calls are outside the seat lock. Reminder scheduling revisits future deadlines every worker cycle and may need scaling. Student history, course selector, expensive report filters, messaging and bell polling against shared rate limits remain measurement targets. Verify mobile layouts, keyboard access, image loading, PDF ranges, chart rendering and empty states manually.

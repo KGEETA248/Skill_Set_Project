@@ -212,7 +212,7 @@ const lists = {
   batches: `SELECT b.id,b.name,b.description,b.course_id,b.capacity,b.status,b.starts::text starts,b.ends::text ends,
  b.status IN ('ACTIVE','UPCOMING') AND b.ends>=current_date AS eligible,
  count(ch.order_id)::int allocated,(count(o.id)-count(ch.order_id))::int reserved,(b.capacity-count(o.id))::int available
- FROM batches b LEFT JOIN checkout_orders o ON o.batch_id=b.id
+ FROM batches b LEFT JOIN checkout_orders o ON o.batch_id=b.id AND o.released_at IS NULL
  LEFT JOIN student_batch_changes ch ON ch.order_id=o.id AND ch.revision=1
  GROUP BY b.id ORDER BY b.starts DESC`,
   studentsBySeat: `SELECT o.id,o.batch_id,o.course_id,o.user_id,s.student_id,u.full_name,e.valid_until,

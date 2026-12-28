@@ -3,10 +3,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch --env-file-if-exists=.env src/server.js",
-    "start": "node --env-file-if-exists=.env src/server.js",
-    "db:migrate": "node --env-file-if-exists=.env scripts/migrate.js",
-    "admin:bootstrap": "node --env-file-if-exists=.env scripts/bootstrap-admin.js"
+    "dev": "node --watch --env-file-if-exists=.env.runtime src/server.js",
+    "start": "node --env-file-if-exists=.env.runtime src/server.js",
+    "db:migrate": "node --env-file-if-exists=.env.migration scripts/migrate.js",
+    "db:permissions": "node --env-file-if-exists=.env.runtime scripts/check-runtime.js",
+    "admin:bootstrap": "node --env-file-if-exists=.env.runtime scripts/bootstrap-admin.js"
   },
   "dependencies": {
     "argon2": "^0.45.3",

@@ -320,4 +320,23 @@ for (const dimension of ["course", "subject", "batch"]) {
     "participation_pct",
   );
 }
+add(
+  "Material access",
+  staff,
+  "Recorded since Phase 13",
+  `SELECT a.id _id,a.recorded_at at,c.course,c.subject,c.title,c.faculty,CASE WHEN a.downloaded THEN 'Download' ELSE 'Preview' END kind,a.order_id _user FROM material_access a JOIN content c ON c.id=a.item_id`,
+  owners,
+);
+add(
+  "Failed attempts",
+  admin,
+  "Recorded since Phase 13",
+  `SELECT f.payment_id _id,f.recorded_at at,o.title course,f.payment_id transaction_reference,'TEST' mode FROM failed_attempts f JOIN checkout_orders o ON o.id=f.order_id`,
+);
+add(
+  "Reconciliation",
+  admin,
+  "Recorded since Phase 13",
+  `SELECT l.id _id,l.recorded_at at,o.title course,l.source,l.previous,l.current_state status,l.outcome,l.mode,l.provider_id,l.payment_id FROM reconciliation_log l JOIN checkout_orders o ON o.id=l.order_id`,
+);
 export { catalog };

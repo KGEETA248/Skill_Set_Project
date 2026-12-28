@@ -4,7 +4,7 @@ export const facts = `WITH viewer AS (SELECT $1::uuid id,$2::text role),
 seats AS (
  SELECT o.id oid,o.course_id cid,o.user_id uid,o.batch_id seat,
  CASE WHEN EXISTS(SELECT 1 FROM student_batch_changes sc WHERE sc.order_id=o.id) THEN o.batch_id END bid
- FROM checkout_orders o),
+ FROM checkout_orders o WHERE o.released_at IS NULL),
 members AS (
  SELECT x.*,u.full_name student,c.title course,b.name batch,b.starts,b.ends,b.status batch_status,
  p.confirmed_at,e.valid_until,e.valid_until>now() active,aw.earned,

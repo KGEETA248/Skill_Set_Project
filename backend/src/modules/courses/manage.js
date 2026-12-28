@@ -197,7 +197,7 @@ async function batch(db, id, body) {
     );
     const seats = await one(
       db,
-      "SELECT count(*)::int AS total,count(*) FILTER(WHERE p.order_id IS NULL)::int AS unpaid FROM checkout_orders o LEFT JOIN payments p ON p.order_id=o.id WHERE batch_id=$1",
+      "SELECT count(*)::int AS total,count(*) FILTER(WHERE p.order_id IS NULL)::int AS unpaid FROM checkout_orders o LEFT JOIN payments p ON p.order_id=o.id WHERE batch_id=$1 AND o.released_at IS NULL",
       [id],
     );
     check(

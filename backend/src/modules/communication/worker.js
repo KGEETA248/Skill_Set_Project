@@ -29,7 +29,7 @@ async function schedule(db) {
  changed AS (UPDATE announcements a SET status='PUBLISHED',updated_at=now(),revision=revision+1 FROM due WHERE due.id=a.id RETURNING a.id,a.revision)
  INSERT INTO notice_jobs(category,event,entity,version) SELECT 'ANNOUNCEMENT','Announcement published',id,revision FROM changed`);
   // Only publications captured after installation seed deadlines. Re-evaluate extensions by revision.
-  for (const [lead, category, label, source] of [
+  for (const [leads, category, label, source] of [
     [
       env.ASSIGNMENT_REMINDER_MINUTES,
       "ASSIGNMENT",
@@ -37,7 +37,7 @@ async function schedule(db) {
       `SELECT a.id entity,NULL::uuid detail,a.revision,a.due_at deadline FROM assignments a WHERE a.status='PUBLISHED' AND a.available_at<=now() AND EXISTS(SELECT 1 FROM notice_jobs j WHERE j.entity=a.id AND j.event='Assignment published')`,
     ],
     [
-      env.ASSIGNMENT_REMINDER_MINUTES,
+      env.RESUBMISSION_REMINDER_MINUTES,
       "ASSIGNMENT",
       "Resubmission reminder",
       `SELECT j.entity,j.detail,1,r.due_at FROM notice_jobs j JOIN assignment_requests r ON r.work_id=j.detail WHERE j.event='Resubmission requested'`,
@@ -55,16 +55,28 @@ async function schedule(db) {
       `SELECT j.entity,NULL::uuid,1,e.valid_until FROM notice_jobs j JOIN enrollments e ON e.order_id=j.entity WHERE j.event='Enrollment confirmed'`,
     ],
   ]) {
-    if (lead)
+    for (const lead of new Set(leads))
       await db.query(
         `WITH targets(entity,detail,rev,deadline) AS (${source}) INSERT INTO notice_jobs(category,event,entity,detail,version,due,dedupe)
- SELECT $1,$2,entity,detail,CASE WHEN $1='ENROLLMENT' THEN NULL ELSE rev END,deadline-make_interval(mins=>$3),concat_ws('/', $2::text,entity,detail,extract(epoch FROM deadline)) FROM targets WHERE deadline>now() ON CONFLICT(dedupe) DO UPDATE SET version=excluded.version WHERE notice_jobs.processed IS NULL AND notice_jobs.version IS DISTINCT FROM excluded.version`,
+ SELECT $1,$2,entity,detail,CASE WHEN $1='ENROLLMENT' THEN NULL ELSE rev END,deadline-make_interval(mins=>$3),concat_ws('/', $2::text,entity,detail,extract(epoch FROM deadline),$3::int) FROM targets WHERE deadline-make_interval(mins=>$3)>now() ON CONFLICT(dedupe) DO UPDATE SET version=excluded.version WHERE notice_jobs.processed IS NULL AND notice_jobs.version IS DISTINCT FROM excluded.version`,
         [category, label, lead],
       );
   }
   await db.query(
     "UPDATE notices SET delivery='UNKNOWN',diagnostic='Interrupted send' WHERE delivery='SENDING' AND retry_at<now()",
   );
+}
+function configured(job) {
+  if (!job.event.endsWith("reminder")) return true;
+  const offsets =
+    job.category === "ENROLLMENT"
+      ? env.ACCESS_REMINDER_MINUTES
+      : job.category === "EXAMINATION"
+        ? env.EXAM_REMINDER_MINUTES
+        : job.event === "Resubmission reminder"
+          ? env.RESUBMISSION_REMINDER_MINUTES
+          : env.ASSIGNMENT_REMINDER_MINUTES;
+  return offsets.includes(Number(job.dedupe?.split("/").at(-1)));
 }
 async function processJob(db) {
   const job = await one(
@@ -73,13 +85,7 @@ async function processJob(db) {
   );
   if (!job) return false;
   if (job.event.endsWith("reminder")) {
-    const lead =
-      job.category === "ENROLLMENT"
-        ? env.ACCESS_REMINDER_MINUTES
-        : job.category === "EXAMINATION"
-          ? env.EXAM_REMINDER_MINUTES
-          : env.ASSIGNMENT_REMINDER_MINUTES;
-    if (!lead) {
+    if (!configured(job)) {
       await db.query("UPDATE notice_jobs SET processed=now() WHERE id=$1", [
         job.id,
       ]);
@@ -136,6 +142,7 @@ async function mail() {
     if (!item) return;
     if (
       !item.enabled ||
+      !configured(item) ||
       !(await one(
         db,
         `SELECT 1 FROM (${recipients(item)}) e WHERE e.recipient=$2`,
