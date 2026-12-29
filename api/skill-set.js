@@ -26,9 +26,17 @@ export default async function handler(req, res) {
     url.searchParams.delete("__skill_set_path");
     req.url = url.pathname + url.search;
     app(req, res);
-  } catch {
+  } catch (error) {
     previewApp = undefined;
-    console.error("Skill Set Preview API could not initialize");
+    const code = error.cause?.code ?? error.code;
+    const reason = error.message?.startsWith("A skill_set_runtime DATABASE_URL")
+      ? "invalid_runtime_database_url"
+      : /^[A-Z0-9_]{3,40}$/.test(code ?? "")
+        ? code
+        : error.message?.startsWith("Runtime connection or permission check failed")
+          ? "database_permission_or_connection"
+          : "application_import";
+    console.error("Skill Set Preview API could not initialize", reason);
     if (res.headersSent) {
       res.destroy();
       return;

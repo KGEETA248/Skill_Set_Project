@@ -9,7 +9,7 @@ function createPool(value) {
     const url = new URL(value);
     if (
       !["postgres:", "postgresql:"].includes(url.protocol) ||
-      !url.hostname.split(".")[0].endsWith("-pooler") ||
+      !url.hostname ||
       decodeURIComponent(url.username) !== "skill_set_runtime" ||
       !url.password ||
       url.pathname.length < 2
@@ -33,7 +33,7 @@ function createPool(value) {
     return pool;
   } catch {
     throw new Error(
-      "A pooled skill_set_runtime DATABASE_URL is required. Check .env.runtime.",
+      "A skill_set_runtime DATABASE_URL is required. Check the runtime environment.",
     );
   }
 }
@@ -63,10 +63,6 @@ if (pool) {
       console.error("Runtime permission checks failed", failed);
       throw new Error();
     }
-  } catch {
-    await pool.end();
-    throw new Error(
-      "Runtime connection or permission check failed. Check Development credentials and grants.",
-    );
+  } catch (cause) { await pool.end(); throw new Error("Runtime connection or permission check failed.", { cause });
   }
 }

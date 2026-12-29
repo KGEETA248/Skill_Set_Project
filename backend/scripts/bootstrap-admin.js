@@ -134,7 +134,7 @@ function diagnostic(error) {
       error?.message || "",
     )
   )
-    return "Database connection failed. Check the pooled DATABASE_URL, network, TLS and database access.";
+    return "Database connection failed. Check DATABASE_URL, network, TLS and database access.";
   return "Unexpected database error. Check the development database and confirm Admin status before retrying.";
 }
 
@@ -142,7 +142,7 @@ try {
   const { fullName, address, encoded } = await credentials();
   if (!pool)
     throw new BootstrapError(
-      "Database connection unavailable. Check the pooled DATABASE_URL in backend/.env.",
+      "Database connection unavailable. Check DATABASE_URL in backend/.env.runtime.",
     );
   await transaction(async (db) => {
     await db.query("SELECT pg_advisory_xact_lock(704202)");

@@ -94,7 +94,7 @@ Two npm workspaces share a lockfile. React Router renders the JavaScript SPA. Vi
 
 - frontend/.env contains public VITE_APP_NAME and VITE_API_BASE_URL only. Keep the relative path /api/v1 for local development.
 - backend/.env.runtime uses Node's environment loader. NODE_ENV defaults to development, PORT to 5000, APP_ORIGIN to http://localhost:5173 and LOG_LEVEL to info. If changing PORT update the proxy target in frontend/vite.config.js. APP_ORIGIN is validated and reserved for future origin checks. Use a protected SESSION_SECRET for persistent sessions.
-- Use the Development pooled skill_set_runtime login as DATABASE_URL in backend/.env.runtime. Only migration operators use the direct MIGRATION_DATABASE_URL. Never share or commit credentials.
+- Use the Development skill_set_runtime login with a direct or pooled URL as DATABASE_URL in backend/.env.runtime. Only migration operators use the direct MIGRATION_DATABASE_URL. Never share or commit credentials.
 - The pool uses explicit connection fields and verified TLS. URL query options do not override TLS settings. See [pg SSL configuration](https://node-postgres.com/features/ssl) and [Neon pooling](https://neon.com/docs/connect/connection-pooling).
 
 | GET endpoint | Expected behavior |
