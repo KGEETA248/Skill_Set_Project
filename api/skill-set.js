@@ -29,11 +29,13 @@ export default async function handler(req, res) {
   } catch (error) {
     previewApp = undefined;
     const code = error.cause?.code ?? error.code;
-    const reason = error.message?.startsWith("A skill_set_runtime DATABASE_URL")
+    const reason = error.message?.startsWith("Invalid runtime DATABASE_URL")
       ? "invalid_runtime_database_url"
       : /^[A-Z0-9_]{3,40}$/.test(code ?? "")
         ? code
-        : error.message?.startsWith("Runtime connection or permission check failed")
+        : error.message?.startsWith(
+              "Runtime connection or permission check failed",
+            )
           ? "database_permission_or_connection"
           : "application_import";
     console.error("Skill Set Preview API could not initialize", reason);
