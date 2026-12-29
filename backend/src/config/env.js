@@ -59,7 +59,15 @@ if (process.env.MIGRATION_DATABASE_URL || process.env.DATABASE_URL_UNPOOLED) {
   );
   process.exit(1);
 }
-const parsed = schema.safeParse(process.env);
+const previewOrigin =
+  process.env.VERCEL_ENV === "preview" &&
+  /^[a-z0-9-]+\.vercel\.app$/i.test(process.env.VERCEL_URL ?? "")
+    ? "https://" + process.env.VERCEL_URL
+    : undefined;
+const parsed = schema.safeParse({
+  ...process.env,
+  APP_ORIGIN: previewOrigin ?? process.env.APP_ORIGIN,
+});
 if (!parsed.success) {
   console.error(
     "Invalid settings",
