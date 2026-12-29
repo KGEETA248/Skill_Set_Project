@@ -77,3 +77,7 @@ Phase 13 · High · P1 · FIX IMPLEMENTED · MANUAL VERIFICATION PENDING
 During a Test Mode provider lookup, revoke the initiating session before the response returns. Expected the user-initiated transaction to reject the stale session. Static review found that the previous actor lock committed before the actual update, and binding and direct verification lacked a final actor check. Revalidate under the transaction that binds a provider order, records failures, settles or records an unpaid review. Files under backend/src/modules/payments include gateway.js, routes.js and review.js. Independent signed callbacks and scheduled reconciliation remain server operations. Verify with P13-065.
 
 SKS-PAY-001 and SKS-PAY-002 contain code changes with additional configuration gates. SKS-BUG-007 verified on Development. Preserve historical QA evidence and append the date and reviewer for each future transition.
+
+## SKS-DEP-001 · Preview database startup
+
+The Preview 503 reached the API function and failed the runtime URL guard before PostgreSQL authentication. The old log category grouped URI, role, database and password issues. Strict endpoint and TLS validation plus sanitized per-check codes clarify the failure. Staging login and grants passed Neon inspection. Vercel readiness remains pending.

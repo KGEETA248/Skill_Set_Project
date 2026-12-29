@@ -15,3 +15,9 @@ ESLint and the Vite build exited 0. All 64 backend JavaScript files passed synta
 The user approved personal non-commercial Hobby staging if eligible, schema-only Neon staging with sanitized fixtures and planning for private Blob and a scanner. Neither Vercel access nor a schema-only Neon creation method is available through the current tools. The Neon connector defaults to copying parent data, so it was not used. Standard Protection protects Preview and excludes production domains. Use only a protected Preview after confirming account settings. No plan upgrade or paid service approved.
 
 The Preview-only Express function and filesystem-first routing are now prepared. Vercel packaging and live Preview verification remain pending.
+
+## Preview database startup follow-up
+
+The Vercel project skill_set_project has a general Preview DATABASE_URL and the deployment branch has no specific override. The previous deployment c75571d failed the runtime URL guard. The exact invalid field requires the updated runtime diagnostic. The authenticated Neon staging role passed role, ownership, schema CREATE, TEMPORARY and TRUNCATE checks. Changes cover backend/src/config/database.js and the deployment guides. No local credentials or database records changed.
+
+See [deployment settings](../deployment/vercel-deployment.md) and [startup diagnostics and manual checks](../deployment/vercel-troubleshooting.md).

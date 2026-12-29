@@ -6,42 +6,85 @@ import { logger } from "../common/logger.js";
 const preview = process.env.VERCEL_ENV === "preview";
 const runtimeRole = preview ? "skill_set_staging_runtime" : "skill_set_runtime";
 
-function createPool(value) {
-  if (!value) return null;
+function configurationError(code) {
+  throw Object.assign(new Error("Invalid runtime database configuration."), {
+    code,
+  });
+}
+
+function connectionSettings(value) {
+  if (!value) {
+    if (preview) configurationError("RUNTIME_DB_URL_MISSING");
+    return null;
+  }
+  if (preview && process.env.DATABASE_URL !== value)
+    configurationError("RUNTIME_DB_URL_WHITESPACE");
+  if (/^['"]|['"]$/.test(value)) configurationError("RUNTIME_DB_URL_QUOTES");
+  if (!/^postgres(?:ql)?:\/\//.test(value))
+    configurationError("RUNTIME_DB_URL_SYNTAX");
+
+  let url;
+  let user;
+  let password;
+  let database;
   try {
-    const url = new URL(value);
-    const database = decodeURIComponent(url.pathname.slice(1));
-    if (
-      !["postgres:", "postgresql:"].includes(url.protocol) ||
-      !url.hostname ||
-      decodeURIComponent(url.username) !== runtimeRole ||
-      !url.password ||
-      !database ||
-      (preview && database !== "skill_set_staging")
-    )
-      throw new Error();
-    // Supply explicit fields so URL options cannot override TLS verification.
-    const pool = new pg.Pool({
-      host: url.hostname,
-      port: Number(url.port || 5432),
-      user: decodeURIComponent(url.username),
-      password: decodeURIComponent(url.password),
-      database,
-      ssl: { rejectUnauthorized: true },
-      enableChannelBinding: true,
-      max: 5,
-      connectionTimeoutMillis: 5000,
-      idleTimeoutMillis: 30000,
-      query_timeout: 5000,
-    });
-    pool.on("error", () => logger.warn("Idle database connection failed"));
-    return pool;
-  } catch {
-    throw new Error(
-      "Invalid runtime DATABASE_URL. Check the role and database for this environment.",
+    url = new URL(value);
+    user = decodeURIComponent(url.username);
+    password = decodeURIComponent(url.password);
+    database = decodeURIComponent(url.pathname.slice(1));
+  } catch (error) {
+    configurationError(
+      error instanceof URIError
+        ? "RUNTIME_DB_URL_ENCODING"
+        : "RUNTIME_DB_URL_SYNTAX",
     );
   }
+  if (!user) configurationError("RUNTIME_DB_USER_MISSING");
+  if (user !== runtimeRole) configurationError("RUNTIME_DB_ROLE_MISMATCH");
+  if (!password) configurationError("RUNTIME_DB_PASSWORD_MISSING");
+  if (!database || (preview && database !== "skill_set_staging"))
+    configurationError("RUNTIME_DB_NAME_MISMATCH");
+  if (
+    !url.hostname ||
+    (preview &&
+      (url.hostname !==
+        "ep-twilight-dawn-blp3s3as-pooler.c-17.us-east-1.aws.neon.tech" ||
+        (url.port && url.port !== "5432")))
+  )
+    configurationError("RUNTIME_DB_HOST_MISMATCH");
+  if (
+    preview &&
+    (url.searchParams.getAll("sslmode").length !== 1 ||
+      !["require", "verify-full"].includes(url.searchParams.get("sslmode")))
+  )
+    configurationError("RUNTIME_DB_TLS_REQUIRED");
+
+  return {
+    host: url.hostname,
+    port: Number(url.port || 5432),
+    user,
+    password,
+    database,
+  };
 }
+
+function createPool(value) {
+  const settings = connectionSettings(value);
+  if (!settings) return null;
+  // Explicit TLS options prevent the URI from overriding server verification.
+  const pool = new pg.Pool({
+    ...settings,
+    ssl: { rejectUnauthorized: true },
+    enableChannelBinding: true,
+    max: 5,
+    connectionTimeoutMillis: 5000,
+    idleTimeoutMillis: 30000,
+    query_timeout: 5000,
+  });
+  pool.on("error", () => logger.warn("Idle database connection failed"));
+  return pool;
+}
+
 export const pool = createPool(env.DATABASE_URL);
 
 // Check the actual session before serving requests or starting any workers.
